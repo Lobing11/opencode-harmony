@@ -193,7 +193,7 @@ chore(release): 0.1.0 → 0.2.0
 5. `git tag -a v0.2.0 -m "0.2.0"`
 6. `git push && git push --tags`
 
-> 版本号一旦推给设备就不要再往回改：`versionCode` 变小会导致覆盖安装失败（`9568322` / 版本降级），只能先卸载。
+> 版本号一旦推给设备就不要再往回改：`versionCode` 变小会被系统当成版本降级，覆盖安装直接失败，只能先卸载旧包。
 
 ## 8. 质量门禁（Definition of Done）
 
