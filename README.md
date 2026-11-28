@@ -66,7 +66,16 @@ powershell -ExecutionPolicy Bypass -File scripts/build.ps1
 
 > 首次克隆需要先让 DevEco 生成签名配置，或执行 `scripts/signing.ps1 -Action on` 恢复本机签名。原因见 [docs/CONVENTIONS.md](./docs/CONVENTIONS.md#8-禁止事项)。
 
-### 2. 装到手机
+### 2. 跑本地单测（不需要手机）
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\test.ps1
+```
+
+脚本会读结果文件判定成败，末行应形如 `Tests run: 30, Failure: 0, Error: 0, Pass: 30, Ignore: 0`。
+注意 `hvigor` 在用例失败时依然报 `BUILD SUCCESSFUL`，别只看构建结论。
+
+### 3. 装到手机
 
 `hdc` 随 SDK 提供、不在 PATH 上，直接用全路径：
 
@@ -78,7 +87,7 @@ $HDC = "D:\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe"
 
 > 设备上若装过 `versionCode` 更高的旧包，覆盖安装会被当成版本降级拒绝，先 `& $HDC uninstall com.lobing.opencodeharmony` 再装。
 
-### 3. 起服务端（电脑上）
+### 4. 起服务端（电脑上）
 
 ```powershell
 cd C:\Users\WHO\opencode
@@ -117,6 +126,7 @@ OpenCodeHarmony/
 │   └── CONVENTIONS.md            # 命名与版本规范
 ├── scripts/
 │   ├── build.ps1                 # 本地构建
+│   ├── test.ps1                  # 本地单元测试（宿主机运行，不需要手机）
 │   └── signing.ps1               # 本机签名配置的保存/恢复
 ├── AGENTS.md                     # 给 AI 协作方的硬事实与规则
 ├── CHANGELOG.md

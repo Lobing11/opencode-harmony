@@ -7,9 +7,21 @@
 
 ## [Unreleased]
 
+### Added
+
+- **M1-1 网络层骨架** `entry/src/main/ets/network/`
+  - `OpenCodeClient`：地址归一化 + Basic Auth + 超时 + 错误分类，提供 `getJson` / `postJson`
+  - `BasicAuth`：用户名固定 `opencode`，凭据按 UTF-8 编码后再 Base64（支持中文/emoji 密码）
+  - `ServerAddress`：接受 `ip`、`ip:port`、`http://ip:port/` 三种写法，统一成 `http://host:port`
+  - `OpenCodeError`：把 HTTP 状态与 `@ohos.net.http` 错误码映射成稳定类别（超时/连接/401/协议/配置）
+- `utils/utf8.ets`、`utils/base64.ets`：不依赖平台模块的编码实现，使鉴权路径可在宿主机单测
+- 30 个本地单元测试（`entry/src/test/Network.test.ets`）：多字节密码、Base64 填充、地址归一化、错误分类
+- `scripts/test.ps1`：运行单测并读取结果文件判定成败（`hvigor` 编译通过不等于用例通过）
+- `ohos.permission.INTERNET` 权限及其 `$string:permission_internet_reason`
+
 ### Planned
 
-- M1：连接 Windows OpenCode Server（HTTP 客户端、服务器配置页、凭据安全存储、健康检查）
+- M1-2 明文 HTTP 白名单、M1-3 服务器配置页、M1-4 凭据安全存储、M1-5 健康检查
 
 ## [0.1.0] - 2026-11-28
 
