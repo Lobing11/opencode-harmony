@@ -11,6 +11,10 @@
     {
       "name": "EntryAbility_label",
       "value": "OpenCode Harmony"
+    },
+    {
+      "name": "permission_internet_reason",
+      "value": "连接局域网内的 OpenCode Server"
     }
   ]
 }
