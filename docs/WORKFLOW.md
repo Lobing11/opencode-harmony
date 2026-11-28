@@ -122,8 +122,9 @@ powershell -ExecutionPolicy Bypass -File scripts/build.ps1
 **5 · 真机验证**
 
 ```powershell
-hdc list targets
-hdc install -r entry/build/default/outputs/default/entry-default-signed.hap
+$HDC = "D:\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe"   # hdc 不在 PATH 上
+& $HDC list targets
+& $HDC install -r entry\build\default\outputs\default\entry-default-signed.hap
 ```
 
 **6 · 提交与推送**

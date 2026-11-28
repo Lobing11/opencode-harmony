@@ -76,8 +76,9 @@ ArkTS, ArkUI, `@ohos.net.http`, Server-Sent Events, `@ohos.security.asset`
 ## Build & run
 ```
 powershell -ExecutionPolicy Bypass -File scripts\build.ps1        # -> entry\build\...\entry-default-signed.hap
-hdc install -r entry\build\default\outputs\default\entry-default-signed.hap
+& "D:\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe" install -r entry\build\default\outputs\default\entry-default-signed.hap
 ```
+- `hdc` is not on PATH; always call it by its full SDK path.
 - Signing material is **not in the repo**. `build-profile.json5` is committed without
   `signingConfigs`; the local copy lives in `signing\build-profile.local.json5` (gitignored).
   `scripts\signing.ps1 -Action on|off|capture|status` switches between the two.

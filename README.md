@@ -19,6 +19,12 @@
 
 **不做的事**：这不是重写 OpenCode，也不是把 Server 搬到手机上。手机端只负责呈现与交互，代码执行、模型调用、文件访问全部留在电脑。
 
+## 当前进度
+
+**M0 已完成并真机验证**：构建 → 签名 → 安装 → 启动，运行在 HarmonyOS 7.0.0 / API 26（MRT-AL10）。
+
+<img src="docs/assets/m0-hello.png" alt="M0 真机运行" width="240">
+
 ## 功能范围（v1）
 
 | 编号 | 功能 | 说明 | 状态 |
@@ -62,10 +68,15 @@ powershell -ExecutionPolicy Bypass -File scripts/build.ps1
 
 ### 2. 装到手机
 
+`hdc` 随 SDK 提供、不在 PATH 上，直接用全路径：
+
 ```powershell
-hdc list targets                      # 应能看到设备序列号
-hdc install -r entry/build/default/outputs/default/entry-default-signed.hap
+$HDC = "D:\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe"
+& $HDC list targets                  # 应能看到设备序列号
+& $HDC install -r entry\build\default\outputs\default\entry-default-signed.hap
 ```
+
+> 设备上若装过 `versionCode` 更高的旧包，覆盖安装会被当成版本降级拒绝，先 `& $HDC uninstall com.lobing.opencodeharmony` 再装。
 
 ### 3. 起服务端（电脑上）
 
