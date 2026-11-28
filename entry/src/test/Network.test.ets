@@ -180,6 +180,11 @@ export default function networkTest() {
       expect(kindForHttpCode(999999)).assertEqual(OpenCodeErrorKind.Unknown);
     });
 
+    it('treats a cleartext block as a configuration problem', 0, () => {
+      // 2300997 observed on device when network_config.json denies the host.
+      expect(kindForHttpCode(2300997)).assertEqual(OpenCodeErrorKind.Config);
+    });
+
     it('carries the status code and a readable kind', 0, () => {
       const error: OpenCodeError = new OpenCodeError(OpenCodeErrorKind.Unauthorized, 'bad password', 401);
       expect(error.kind).assertEqual(OpenCodeErrorKind.Unauthorized);

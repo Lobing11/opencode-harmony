@@ -51,7 +51,7 @@
 | 任务 | 内容 | 验收 | 状态 |
 |---|---|---|---|
 | M1-1 | `network/` 下封装 HTTP 客户端，注入 Basic Auth（用户名固定 `opencode`） | 本地单元测试可构造正确 `Authorization` 头，多字节字符不乱码 | ✅ 30/30 |
-| M1-2 | 明文 HTTP 白名单：`network_config.json` + `module.json5` 注册 | 手机请求 `http://<PC-IP>:4096/api/info` 不被系统拦截 | ⬜ |
+| M1-2 | 明文 HTTP 白名单：`network_config.json` + `module.json5` 注册 | 手机请求 `http://<PC-IP>:4096/api/info` 不被系统拦截 | ✅ 实测 |
 | M1-3 | 服务器配置页：IP / 端口 / 密码表单 + 输入校验 | 非法 IP、空密码给出即时提示 | ⬜ |
 | M1-4 | `storage/` 用 `@ohos.security.asset` 存取密码 | 杀进程重启后配置还在；日志与界面不出现明文密码 | ⬜ |
 | M1-5 | 健康检查：`GET /api/info` | 成功显示服务端版本与"已连接"；401 / 拒绝连接 / 超时给不同提示 | ⬜ |
@@ -233,7 +233,28 @@ curl.exe -u opencode:<密码> http://192.168.2.11:4096/api/info
 # 6. 服务端是否配了模型 provider（否则 F07 一定失败）
 ```
 
-`401` 是密码错，`连接被拒` 是端口/防火墙，`无可用模型` 是 provider 没配——三类错误提示必须区分开，否则用户无法自救。
+`401` 是密码错，`连接被拒` 是端口/防火墙，`无可用模型` 是 provider 没配，`2300997 Cleartext traffic not permitted` 是网络策略拦了明文——四类错误提示必须区分开，否则用户无法自救。
+
+### 明文 HTTP 策略是怎么定的（可复验）
+
+`@ohos.net.http` 在 HarmonyOS 7.0 / API 26 上**默认就允许明文**。这个结论和这条链路的可信度是实测出来的，不是查文档猜的：
+
+| 状态 | 手机上的结果 |
+|---|---|
+| 无 `network_config.json` | `401`（打到了服务端，只是没带认证）→ 默认放行 |
+| `base-config.cleartextTrafficPermitted: false` | 失败，`2300997 Cleartext traffic not permitted` → 配置**确实被读取** |
+| `base-config.cleartextTrafficPermitted: true` | `401` → 恢复 |
+
+复验方法：写一个 ohosTest 用例用 `@ohos.net.http` 请求 `http://<PC-IP>:4096/api/info`，然后
+
+```powershell
+$HDC = "D:\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe"
+"D:\DevEco Studio\tools\hvigor\bin\hvigorw.bat" --mode module -p module=entry@ohosTest -p product=default assembleHap --no-daemon
+& $HDC install -r entry\build\default\outputs\ohosTest\entry-ohosTest-signed.hap
+& $HDC shell "aa test -b com.lobing.opencodeharmony -m entry_test -s unittest OpenHarmonyTestRunner -s class <套件名> -s timeout 40000"
+```
+
+`aa test` 在锁屏状态下也能跑，这是目前唯一能自动验证网络策略的手段——`aa start` 会被锁屏挡住。
 
 ## 10. 风险登记簿
 
@@ -242,7 +263,7 @@ curl.exe -u opencode:<密码> http://192.168.2.11:4096/api/info
 | OpenCode `/api/*` 标注 Experimental，升级即可能不兼容 | 客户端整体失效 | 服务端锁版本；客户端 API 调用集中在一层，升级只改这一层 | 每次升级 OpenCode |
 | SSE 分帧（chunk 与帧不对齐、UTF-8 跨包截断） | 乱码、丢字、半帧 JSON 崩溃 | 自维护 buffer + 增量解码；用固定帧样例做单元测试 | M4 开工前 |
 | Markdown 渲染无官方 ArkUI 组件 | M4 工期风险 | 第 1 天定方案（ArkWeb + markdown-it 优先） | M4 第 1 天 |
-| `network_config.json` 在 `module.json5` 的 metadata key 名不确定 | M1 卡死 | 先查 API 26 SDK 示例再写 | M1-2 |
+| ArkWeb 的明文策略独立于 Network Kit（API 20 起默认禁止） | M4 若用 Web 组件渲染 Markdown 会失败 | 到 M4 时加 `component-config` 并实测 | M4 第 1 天 |
 | PC 的局域网 IP 会变 | 用户改配置才能连 | 地址是用户设置项，不在代码里写死 | M1-3 |
 | 手机若非 HarmonyOS 7 / API 26 | 装不上 | 先确认系统版本；本机只有一套 API 26 SDK | M0 收尾 |
 | 本机 CLI 构建受沙箱/npm 网络限制 | 无法在自动化里跑 CI | 构建交 DevEco 或本机终端；GitHub Actions 不做 HarmonyOS 编译 | 持续 |

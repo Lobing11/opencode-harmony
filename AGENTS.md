@@ -36,10 +36,21 @@ HarmonyOS 7.0 ships API 26 — do not copy SDK values from 5.x/6.x tutorials.
 - SSE uses `HttpRequest.requestInStream()` plus `on('dataReceive')`.
   Chunks arrive as `ArrayBuffer`s that do not line up with SSE frames: keep a buffer,
   split on the event delimiter, and decode UTF-8 incrementally.
-- Cleartext HTTP is blocked by default (API 18+). Allow it for the PC's address via
-  `entry/src/main/resources/base/profile/network_config.json`
-  (`cleartextTrafficPermitted: true`) and register it in `module.json5` metadata.
-  The exact metadata key differs between API versions — confirm it for API 26 first.
+- Cleartext HTTP is **allowed by default** for `@ohos.net.http` on this device. Measured on
+  HarmonyOS 7.0 / API 26: an unauthenticated `GET http://<PC-IP>:4096/api/info` returned 401
+  with no network config at all. The config below is committed so the policy is explicit
+  rather than implicit, not because the request would otherwise fail.
+- Wiring (verified end to end): `entry/src/main/resources/base/profile/network_config.json`
+  plus `module.json5` → `metadata: { name: "ohos.net.network_security_config",
+  resource: "$profile:network_config" }`. Setting `base-config.cleartextTrafficPermitted`
+  to `false` makes the same request fail with `2300997 "Cleartext traffic not permitted"`;
+  setting it back to `true` restores it. The name and the resource binding are therefore known-good.
+- The allow is global (`base-config`) on purpose: the PC address is a user setting and cannot
+  be known at build time, so a `domain-config` allowlist is impossible. Revisit only if the
+  app ever talks to a fixed set of hosts.
+- ArkWeb keeps its own cleartext policy (default-deny since API 20) and is **not** covered by
+  `base-config`. If M4 renders Markdown in a Web component that loads `http://` resources,
+  add a `component-config` entry for it.
 - Credentials go in `@ohos.security.asset` (Asset Store Kit). `preferences` is not secure storage.
 
 ## Architecture

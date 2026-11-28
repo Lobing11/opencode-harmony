@@ -53,12 +53,19 @@ export function kindForStatus(status: number): OpenCodeErrorKind {
 
 /**
  * Maps `@ohos.net.http` BusinessError codes; the comments quote the SDK
- * (@ohos.net.http.d.ts, API 26).
+ * (@ohos.net.http.d.ts, API 26), except where marked as observed on device.
  */
 export function kindForHttpCode(code: number): OpenCodeErrorKind {
   // 2300028 Operation timeout
   if (code === 2300028) {
     return OpenCodeErrorKind.Timeout;
+  }
+  // 2300997 "Cleartext traffic not permitted".
+  // Not listed in the SDK's @throws block: observed on device (HarmonyOS 7.0 / API 26)
+  // when network_config.json denies cleartext for the target host. This is a
+  // configuration problem, not a network one, and the user cannot fix it from the UI.
+  if (code === 2300997) {
+    return OpenCodeErrorKind.Config;
   }
   // 2300005 Failed to resolve the proxy name / 2300006 host name
   // 2300007 Failed to connect to the server
