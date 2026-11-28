@@ -1,0 +1,43 @@
+# ---- HarmonyOS / DevEco Studio ----
+/node_modules
+/oh_modules
+/local.properties
+/.idea
+**/build
+**/.test
+/.hvigor
+/.hvigor-home
+/.appanalyzer
+/.cxx
+/.clangd
+/.clang-format
+/.clang-tidy
+
+# ---- 签名材料与凭据（绝不入库） ----
+/signing/
+*.p12
+*.p7b
+*.cer
+*.csr
+*.keystore
+*.jks
+*.pem
+*.key
+.env
+.env.*
+*.local.json5
+
+# ---- 构建产物 ----
+*.hap
+*.hsp
+*.app
+*.har
+*.map
+
+# ---- 编辑器 / 操作系统 ----
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~

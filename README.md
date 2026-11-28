@@ -1,0 +1,134 @@
+# OpenCode Harmony
+
+> HarmonyOS 7（API 26）原生 OpenCode 客户端 —— 用手机连上电脑上的 OpenCode Server，随时看项目、管会话、和 AI 编程助手对话。
+
+**当前版本 `0.1.0`** · 阶段 **M0 完成**（工程骨架 / 构建 / 真机运行）· 状态：开发中
+
+## 这是什么
+
+**手机是客户端，电脑是服务端。** OpenCode Server 跑在电脑上，手机通过同一 Wi-Fi 局域网访问它：
+
+```
+┌────────────────────────┐         Wi-Fi（同一网段）        ┌──────────────────────────┐
+│  HarmonyOS 手机         │  ───────────────────────────▶   │  Windows 11 / Linux      │
+│  OpenCode Harmony       │      HTTP + Basic Auth          │  OpenCode Server         │
+│  ArkTS / ArkUI          │  ◀───────────────────────────   │  0.0.0.0:4096            │
+│                          │        SSE（/api/event）        │  项目文件 + AI 工具环境   │
+└────────────────────────┘                                  └──────────────────────────┘
+```
+
+**不做的事**：这不是重写 OpenCode，也不是把 Server 搬到手机上。手机端只负责呈现与交互，代码执行、模型调用、文件访问全部留在电脑。
+
+## 功能范围（v1）
+
+| 编号 | 功能 | 说明 | 状态 |
+|---|---|---|---|
+| F01 | 服务器配置 | 输入电脑 IP、端口和密码 | ⬜ |
+| F02 | 身份认证 | HTTP Basic Auth（用户名固定 `opencode`） | ⬜ |
+| F03 | 健康检查 | `GET /api/info` 判断连通与版本 | ⬜ |
+| F04 | 项目列表 | 列出服务端可见的项目 | ⬜ |
+| F05 | 会话列表 | 查看已有会话 | ⬜ |
+| F06 | 创建会话 | 新建 AI 对话 | ⬜ |
+| F07 | 发送消息 | `POST /api/session/{id}/prompt` | ⬜ |
+| F08 | 实时响应 | SSE 接收增量输出 | ⬜ |
+| F09 | 内容渲染 | Markdown、代码块 | ⬜ |
+| F10 | 本地安全 | 凭据存入 Asset Store Kit | ⬜ |
+
+v1 明确排除：终端、文件浏览、Git Diff、工具审批、MCP、语音。
+
+## 环境要求
+
+| 项 | 版本 / 路径 |
+|---|---|
+| DevEco Studio | 26.0.0.851（`D:\DevEco Studio`） |
+| HarmonyOS SDK | API 26，platform `26.0.0`（`D:\DevEco Studio\sdk\default`） |
+| 设备 | HarmonyOS 7.0 / API 26 真机（Nova） |
+| 构建 | DevEco 自带 `hvigor`（本仓库不内置 wrapper）与 Node.js 24 |
+| 服务端 | OpenCode 2.x（验证版本 2.4.2），端口 `4096` |
+
+`compileSdkVersion` / `targetSdkVersion` / `compatibleSdkVersion` 三者都是 `26.0.0`，见 [build-profile.json5](./build-profile.json5)。
+
+## 快速开始
+
+### 1. 构建
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/build.ps1
+```
+
+产物：`entry/build/default/outputs/default/entry-default-signed.hap`
+
+> 首次克隆需要先让 DevEco 生成签名配置，或执行 `scripts/signing.ps1 -Action on` 恢复本机签名。原因见 [docs/CONVENTIONS.md](./docs/CONVENTIONS.md#8-禁止事项)。
+
+### 2. 装到手机
+
+```powershell
+hdc list targets                      # 应能看到设备序列号
+hdc install -r entry/build/default/outputs/default/entry-default-signed.hap
+```
+
+### 3. 起服务端（电脑上）
+
+```powershell
+cd C:\Users\WHO\opencode
+$env:OPENCODE_PASSWORD = "换成你自己的长密码"
+.\opencode.exe serve --hostname 0.0.0.0 --port 4096
+```
+
+自测是否可达（换成电脑实际局域网 IP）：
+
+```powershell
+curl.exe -u opencode:<密码> http://192.168.2.11:4096/api/info
+```
+
+返回 JSON 即通。三步排查顺序：`401` 是密码错，连接被拒是端口/防火墙，`无可用模型` 是服务端没配 provider。
+
+## 目录结构
+
+```
+OpenCodeHarmony/
+├── AppScope/                     # 应用级配置（bundleName、versionName/versionCode）
+├── entry/
+│   └── src/main/
+│       ├── ets/
+│       │   ├── entryability/     # 应用入口
+│       │   ├── pages/            # 页面
+│       │   ├── components/       # 可复用 UI 组件
+│       │   ├── models/           # 数据类型（从 /doc 推导）
+│       │   ├── services/         # 业务逻辑
+│       │   ├── network/          # HTTP 客户端、SSE 解析
+│       │   ├── storage/          # 配置与非敏感数据、Asset Store 凭据
+│       │   ├── store/            # 跨页面状态
+│       │   └── utils/            # 工具函数
+│       └── resources/
+├── docs/
+│   ├── WORKFLOW.md               # 开发工作流程（阶段、循环、门禁、风险）
+│   └── CONVENTIONS.md            # 命名与版本规范
+├── scripts/
+│   ├── build.ps1                 # 本地构建
+│   └── signing.ps1               # 本机签名配置的保存/恢复
+├── AGENTS.md                     # 给 AI 协作方的硬事实与规则
+├── CHANGELOG.md
+└── README.md
+```
+
+分层不变式：**页面不直接发 HTTP**，所有请求走 `OpenCodeClient`，凭据只经 `storage/`。
+
+## 文档
+
+| 文档 | 内容 |
+|---|---|
+| [docs/WORKFLOW.md](./docs/WORKFLOW.md) | 里程碑 M0–M5、日循环、分支与提交、发布流程、风险登记 |
+| [docs/CONVENTIONS.md](./docs/CONVENTIONS.md) | 项目名称族、版本号公式、代码与资源命名 |
+| [AGENTS.md](./AGENTS.md) | SDK 版本、服务端契约、平台坑位、开发规则（AI 协作必读） |
+| [CHANGELOG.md](./CHANGELOG.md) | 版本变更记录 |
+
+## 版本
+
+`versionName` 用 SemVer，`versionCode` 按 `MAJOR×1000000 + MINOR×10000 + PATCH×100` 换算（`0.1.0 → 10000`）。完整规则与换算表见 [docs/CONVENTIONS.md](./docs/CONVENTIONS.md#2-版本规范)。
+
+里程碑与版本对应：`0.1.0` M0 · `0.2.0` M1 · `0.3.0` M2 · `0.4.0` M3 · `0.5.0` M4 · `1.0.0` M5。
+
+## 许可
+
+尚未选定。在加入 LICENSE 之前，默认保留所有权利。

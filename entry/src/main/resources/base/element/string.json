@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "OpenCode Harmony 主模块"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "OpenCode Harmony 主入口"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "OpenCode Harmony"
+    }
+  ]
+}
