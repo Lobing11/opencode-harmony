@@ -7,6 +7,9 @@
     "products": [
       {
         "name": "default",
+        // 引用签名方案名。真正的签名材料在 .sign/sign-config.json5（已 gitignore），
+        // 缺失时 hvigor 只告警并产出未签名 HAP，不影响构建。
+        "signingConfig": "default",
         "targetSdkVersion": "26.0.0",
         "compatibleSdkVersion": "26.0.0",
         "runtimeOS": "HarmonyOS",
