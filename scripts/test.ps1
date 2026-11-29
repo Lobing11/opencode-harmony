@@ -36,6 +36,10 @@ if (-not (Test-Path -LiteralPath $hvigor)) {
 }
 if (Test-Path -LiteralPath (Join-Path $nodeHome 'node.exe')) {
     $env:NODE_HOME = $nodeHome
+    # hvigorw.bat runs %NODE_EXE% --version unquoted, so a DevEco Studio install
+    # path that contains spaces breaks unless node.exe is reachable via PATH.
+    # Prepend the bundled node so the launcher resolves it from PATH directly.
+    $env:Path = "$nodeHome;$env:Path"
 }
 if (Test-Path -LiteralPath $sdkHome) {
     $env:DEVECO_SDK_HOME = $sdkHome
