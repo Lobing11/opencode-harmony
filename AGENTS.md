@@ -22,11 +22,13 @@ The phone is a client only: OpenCode Server runs on a PC and is reached over the
 `compileSdkVersion`, `targetSdkVersion` and `compatibleSdkVersion` must all be `26.0.0`.
 HarmonyOS 7.0 ships API 26 — do not copy SDK values from 5.x/6.x tutorials.
 
-## Server contract (OpenCode 2.x, verified against 2.4.2)
+## Server contract (OpenCode 2.x, verified against 2.6.4)
 - `opencode serve --hostname 0.0.0.0 --port 4096`; the default port is 4096.
 - Auth is HTTP Basic. The username is always `opencode`; the password comes from `OPENCODE_PASSWORD`.
 - Every route lives under `/api`, and that surface is marked experimental.
-  `GET /doc` serves the OpenAPI 3.1 spec — treat it as the source of truth, not this file.
+  `GET /openapi.json` serves the OpenAPI 3.1 spec — treat it as the source of truth, not this file.
+  In 2.6.4 `GET /doc` returns the web UI HTML, not the spec. `GET /api/session` returns a
+  paginated `{ data, cursor }` object.
 - Core routes: `GET /api/info`, `GET /api/project`, `GET /api/session`,
   `POST /api/session/{id}/prompt`, `GET /api/event` (SSE).
 - `prompt` returns as soon as the message is queued. The answer arrives on `/api/event`.
@@ -71,7 +73,7 @@ ArkTS, ArkUI, `@ohos.net.http`, Server-Sent Events, `@ohos.security.asset`
 5. All server credentials must use secure storage.
 6. Never log passwords or authorization headers.
 7. Handle network errors explicitly: timeout, 401, connection refused, stream drop.
-8. Use typed interfaces for API responses; derive them from `/doc`.
+8. Use typed interfaces for API responses; derive them from `/openapi.json`.
 9. Do not introduce dependencies without justification.
 10. Keep changes small and testable.
 11. Never hardcode the PC address or the server password; both are user settings.
@@ -105,4 +107,4 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1        # -> entry\bui
 - Target HarmonyOS 7.0 / API 26.
 - Verify APIs against the installed SDK at `D:\DevEco Studio\sdk\default`.
 - Do not assume Node.js APIs are available.
-- `/api` is experimental: after any OpenCode upgrade, re-read `GET /doc`.
+- `/api` is experimental: after any OpenCode upgrade, re-read `GET /openapi.json`.

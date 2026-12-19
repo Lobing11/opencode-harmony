@@ -50,7 +50,7 @@ v1 明确排除：终端、文件浏览、Git Diff、工具审批、MCP、语音
 | HarmonyOS SDK | API 26，platform `26.0.0`（`D:\DevEco Studio\sdk\default`） |
 | 设备 | HarmonyOS 7.0 / API 26 真机（Nova） |
 | 构建 | DevEco 自带 `hvigor`（本仓库不内置 wrapper）与 Node.js 24 |
-| 服务端 | OpenCode 2.x（验证版本 2.4.2），端口 `4096` |
+| 服务端 | OpenCode 2.x（验证版本 2.6.4），端口 `4096` |
 
 `compileSdkVersion` / `targetSdkVersion` / `compatibleSdkVersion` 三者都是 `26.0.0`，见 [build-profile.json5](./build-profile.json5)。
 
@@ -90,9 +90,8 @@ $HDC = "D:\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe"
 ### 4. 起服务端（电脑上）
 
 ```powershell
-cd C:\Users\WHO\opencode
 $env:OPENCODE_PASSWORD = "换成你自己的长密码"
-.\opencode.exe serve --hostname 0.0.0.0 --port 4096
+opencode serve --hostname 0.0.0.0 --port 4096
 ```
 
 自测是否可达（换成电脑实际局域网 IP）：
@@ -114,7 +113,7 @@ OpenCodeHarmony/
 │       │   ├── entryability/     # 应用入口
 │       │   ├── pages/            # 页面
 │       │   ├── components/       # 可复用 UI 组件
-│       │   ├── models/           # 数据类型（从 /doc 推导）
+│       │   ├── models/           # 数据类型（从 /openapi.json 推导）
 │       │   ├── services/         # 业务逻辑
 │       │   ├── network/          # HTTP 客户端、SSE 解析
 │       │   ├── storage/          # 配置与非敏感数据、Asset Store 凭据

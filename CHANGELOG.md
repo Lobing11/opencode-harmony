@@ -24,6 +24,8 @@
 
 ### Changed
 
+- 服务端目标版本由 OpenCode `2.4.2` 升级到 `2.6.4`（实测 `/api/info` 返回 `version: 2.6.4`，Basic Auth 行为不变）
+- OpenAPI 规范地址在 2.6.x 由 `GET /doc` 改为 `GET /openapi.json`（`/doc` 现返回 Web UI HTML）；`GET /api/session` 返回分页结构 `{ data, cursor }`
 - 更正一个此前写进 `AGENTS.md` 的错误前提：`@ohos.net.http` 的明文 HTTP 在 HarmonyOS 7.0 / API 26
   上**默认放行**（实测：无任何配置时请求返回 401）。`network_config.json` 仍然保留，
   目的是把策略写明而不是依赖默认值；其生效性用"设为 false 后请求被 2300997 拦截"验证。
