@@ -2,7 +2,7 @@
 
 > HarmonyOS 7（API 26）原生 OpenCode 客户端 —— 用手机连上电脑上的 OpenCode Server，随时看项目、管会话、和 AI 编程助手对话。
 
-**当前版本 `0.1.0`** · 阶段 **M1 进行中**（已完成 M1-1 网络层、M1-2 明文策略、M1-3 服务器配置页）· 状态：开发中
+**当前版本 `0.1.0`** · 阶段 **M1 完成**（M1-1 网络层、M1-2 明文策略、M1-3 服务器配置页、M1-4 凭据存储、M1-5 健康检查）· 状态：开发中
 
 ## 这是什么
 
@@ -23,7 +23,7 @@
 
 **M0 已完成并真机验证**：构建 → 签名 → 安装 → 启动，运行在 HarmonyOS 7.0.0 / API 26（MRT-AL10）。
 
-**M1 进行中**：网络层与 Basic Auth、明文 HTTP 策略、服务器配置页（IP / 端口 / 密码即时校验）已完成并真机验证；待做凭据安全存储（M1-4）与健康检查（M1-5）。
+**M1 已完成并真机验证**：网络层与 Basic Auth、明文 HTTP 策略、服务器配置页（IP / 端口 / 密码即时校验）、凭据安全存储（密码存入 Asset Store Kit，地址与端口存入 preferences，杀进程重启后自动恢复）、健康检查（`GET /api/info`，成功显示“已连接 · v2.6.4”，并区分 401 / 无法连接 / 超时 / 配置错误等提示；冷启动到显示已连接实测约 1.7 秒）。后续：M1 里程碑收尾（发布 `0.2.0`）或进入 M2。
 
 <img src="docs/assets/m0-hello.png" alt="M0 真机运行" width="240">
 
@@ -33,14 +33,14 @@
 |---|---|---|---|
 | F01 | 服务器配置 | 输入电脑 IP、端口和密码 | ✅ |
 | F02 | 身份认证 | HTTP Basic Auth（用户名固定 `opencode`） | ⬜ |
-| F03 | 健康检查 | `GET /api/info` 判断连通与版本 | ⬜ |
+| F03 | 健康检查 | `GET /api/info` 判断连通与版本 | ✅ |
 | F04 | 项目列表 | 列出服务端可见的项目 | ⬜ |
 | F05 | 会话列表 | 查看已有会话 | ⬜ |
 | F06 | 创建会话 | 新建 AI 对话 | ⬜ |
 | F07 | 发送消息 | `POST /api/session/{id}/prompt` | ⬜ |
 | F08 | 实时响应 | SSE 接收增量输出 | ⬜ |
 | F09 | 内容渲染 | Markdown、代码块 | ⬜ |
-| F10 | 本地安全 | 凭据存入 Asset Store Kit | ⬜ |
+| F10 | 本地安全 | 凭据存入 Asset Store Kit | ✅ |
 
 v1 明确排除：终端、文件浏览、Git Diff、工具审批、MCP、语音。
 
@@ -74,7 +74,7 @@ powershell -ExecutionPolicy Bypass -File scripts/build.ps1
 powershell -ExecutionPolicy Bypass -File scripts\test.ps1
 ```
 
-脚本会读结果文件判定成败，末行应形如 `Tests run: 45, Failure: 0, Error: 0, Pass: 45, Ignore: 0`。
+脚本会读结果文件判定成败，末行应形如 `Tests run: 59, Failure: 0, Error: 0, Pass: 59, Ignore: 0`。
 注意 `hvigor` 在用例失败时依然报 `BUILD SUCCESSFUL`，别只看构建结论。
 
 ### 3. 装到手机

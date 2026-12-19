@@ -49,16 +49,64 @@
       "value": "电脑上的 OPENCODE_PASSWORD"
     },
     {
-      "name": "check_config_button",
-      "value": "检查配置"
+      "name": "connect_button",
+      "value": "保存并测试连接"
     },
     {
-      "name": "config_valid_message",
-      "value": "配置格式正确"
+      "name": "config_saving_message",
+      "value": "正在保存…"
+    },
+    {
+      "name": "config_save_failed_message",
+      "value": "保存失败，请重试"
+    },
+    {
+      "name": "config_load_failed_message",
+      "value": "读取已保存配置失败"
     },
     {
       "name": "config_invalid_message",
       "value": "请先修正上面标红的项"
+    },
+    {
+      "name": "status_checking",
+      "value": "正在连接…"
+    },
+    {
+      "name": "status_connected",
+      "value": "已连接 · v%s"
+    },
+    {
+      "name": "status_auth_failed",
+      "value": "认证失败：密码不正确（401）"
+    },
+    {
+      "name": "status_connection_failed",
+      "value": "无法连接：请确认电脑上的 OpenCode Server 已启动、端口正确，并允许局域网访问"
+    },
+    {
+      "name": "status_timeout",
+      "value": "连接超时：请确认手机和电脑在同一个 Wi-Fi，且 IP 地址填写正确"
+    },
+    {
+      "name": "status_config_error",
+      "value": "网络配置错误：明文 HTTP 被拦截或地址无效"
+    },
+    {
+      "name": "status_not_found",
+      "value": "接口不存在（404）：请确认对方是 OpenCode Server，且版本匹配"
+    },
+    {
+      "name": "status_server_error",
+      "value": "服务端返回错误（HTTP %s）"
+    },
+    {
+      "name": "status_protocol_error",
+      "value": "服务端响应格式不正确，无法读取版本信息"
+    },
+    {
+      "name": "status_unknown_error",
+      "value": "连接失败，请稍后重试"
     },
     {
       "name": "error_address_empty",

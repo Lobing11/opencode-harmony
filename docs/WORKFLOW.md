@@ -22,7 +22,7 @@
 | 阶段 | 目标 | 关键交付 | 验收标准 | 状态 |
 |---|---|---|---|---|
 | **M0** | 工程初始化与真机运行 | DevEco 工程骨架、签名、GitHub 仓库、文档体系 | 手机上能跑起自己写的原生应用 | ✅ 已完成 |
-| **M1** | 连接 Windows OpenCode Server | 网络层、服务器配置页、凭据安全存储、健康检查 | 手机点"测试连接"返回 200 并显示服务端版本 | ⬜ 进行中 |
+| **M1** | 连接 Windows OpenCode Server | 网络层、服务器配置页、凭据安全存储、健康检查 | 手机点"测试连接"返回 200 并显示服务端版本 | ✅ 功能完成（待发 0.2.0） |
 | **M2** | Linux Server 兼容 | 在 Ubuntu / Kylin 上复跑同一套联调 | 不改客户端代码即可连两类服务端 | ⬜ |
 | **M3** | 项目与会话管理 | 项目列表、会话列表、新建会话、状态管理 | 新建会话后重启 App 仍在列表中 | ⬜ |
 | **M4** | AI 聊天与实时通信 | SSE 客户端、消息发送、流式渲染、Markdown | 完整进行一次对话并逐字看到回复 | ⬜ |
@@ -53,8 +53,8 @@
 | M1-1 | `network/` 下封装 HTTP 客户端，注入 Basic Auth（用户名固定 `opencode`） | 本地单元测试可构造正确 `Authorization` 头，多字节字符不乱码 | ✅ 30/30 |
 | M1-2 | 明文 HTTP 白名单：`network_config.json` + `module.json5` 注册 | 手机请求 `http://<PC-IP>:4096/api/info` 不被系统拦截 | ✅ 实测 |
 | M1-3 | 服务器配置页：IP / 端口 / 密码表单 + 输入校验 | 非法 IP、空密码给出即时提示 | ✅ 真机 |
-| M1-4 | `storage/` 用 `@ohos.security.asset` 存取密码 | 杀进程重启后配置还在；日志与界面不出现明文密码 | ⬜ |
-| M1-5 | 健康检查：`GET /api/info` | 成功显示服务端版本与"已连接"；401 / 拒绝连接 / 超时给不同提示 | ⬜ |
+| M1-4 | `storage/` 用 `@ohos.security.asset` 存取密码 | 杀进程重启后配置还在；日志与界面不出现明文密码 | ✅ 真机 |
+| M1-5 | 健康检查：`GET /api/info` | 成功显示服务端版本与"已连接"；401 / 拒绝连接 / 超时给不同提示 | ✅ 真机 |
 
 **M1 的"DONE"定义**：插着手机、电脑开着 server，从冷启动到显示"已连接 · v2.6.4"不超过 5 秒，期间不出现明文密码。
 
@@ -214,7 +214,7 @@ chore(release): 0.1.0 → 0.2.0
 powershell -ExecutionPolicy Bypass -File scripts\test.ps1
 ```
 
-结果文件 `entry\.test\default\intermediates\test\coverage_data\test_result.txt`，末行形如 `Tests run: 45, Failure: 0, Error: 0, Pass: 45, Ignore: 0`。**看这一行，不看 BUILD SUCCESSFUL** —— 编译通过但用例报错时，hvigor 依然是成功的。
+结果文件 `entry\.test\default\intermediates\test\coverage_data\test_result.txt`，末行形如 `Tests run: 59, Failure: 0, Error: 0, Pass: 59, Ignore: 0`。**看这一行，不看 BUILD SUCCESSFUL** —— 编译通过但用例报错时，hvigor 依然是成功的。
 
 ## 9. 服务端联调 SOP
 

@@ -9,6 +9,22 @@
 
 ### Added
 
+- **M1-5 健康检查** `entry/src/main/ets/services/HealthCheckService.ets`、`entry/src/main/ets/models/ServerInfo.ets`
+  - 通过 `OpenCodeClient` 请求 `GET /api/info`，连接与读取超时各 5 秒；响应只依赖已实测的 `version` 字段
+  - 结果分类：成功显示“已连接 · v2.6.4”；401、无法连接、超时、明文被拦截/配置错误、
+    404、其他服务端错误、响应格式异常、未知错误各自显示不同提示
+  - 配置页冷启动读取到已保存配置后自动检查；按钮改为“保存并测试连接”；输入变化会清除旧状态
+  - 本地单元测试 52 → 59（新增 7 个 `HealthCheckService` 用例）
+  - 注：验证时本机 OpenCode Server 未运行，未能重新拉取 `/openapi.json` 核对完整响应结构，
+    仅使用此前实测响应中的 `version` 字段，待服务端可达时复核
+- **M1-4 凭据安全存储** `entry/src/main/ets/storage/`
+  - `CredentialStore`：密码存入 Asset Store Kit（别名 `opencode_server_password`，
+    `DEVICE_FIRST_UNLOCKED`）；重复保存命中“已存在”(24000003) 时改走 `asset.update`
+  - `ServerPreferences`：地址与端口（默认 4096）存入 preferences，写入后 `flush()`
+  - `ServerConfigStore`：编排两个后端；后端用接口注入，可脱离设备做宿主机单测
+  - 配置页启动时恢复已保存配置（密码默认密文显示）；按钮改为“保存配置”，
+    分别提示保存中 / 已保存 / 保存失败 / 读取失败
+  - 本地单元测试 45 → 52（新增 7 个 `ServerConfigStore` 用例）
 - **M1-3 服务器配置页** `entry/src/main/ets/pages/ServerConfigPage.ets`（替代模板 `Index.ets` 成为启动页）
   - 电脑 IP / 端口（默认 4096）/ 密码表单，输入即校验：空值、非法 IPv4、IPv6、`http://` 前缀、
     把端口写进 IP 各自给出对应提示；点“检查配置”显示整体结果
@@ -39,7 +55,7 @@
 
 ### Planned
 
-- M1-4 凭据安全存储、M1-5 健康检查
+- M1 里程碑收尾：发布 `0.2.0`（`versionCode 20000`）并打 tag `v0.2.0`
 
 ## [0.1.0] - 2026-11-28
 
