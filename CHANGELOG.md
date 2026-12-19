@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-19
+
+M1 连接 Windows OpenCode Server：网络层、服务器配置页、凭据安全存储、健康检查。
+
 ### Added
 
 - **M1-5 健康检查** `entry/src/main/ets/services/HealthCheckService.ets`、`entry/src/main/ets/models/ServerInfo.ets`
@@ -53,10 +57,6 @@
   上**默认放行**（实测：无任何配置时请求返回 401）。`network_config.json` 仍然保留，
   目的是把策略写明而不是依赖默认值；其生效性用"设为 false 后请求被 2300997 拦截"验证。
 
-### Planned
-
-- M1 里程碑收尾：发布 `0.2.0`（`versionCode 20000`）并打 tag `v0.2.0`
-
 ## [0.1.0] - 2026-11-28
 
 M0 工程初始化与真机运行。
@@ -74,5 +74,6 @@ M0 工程初始化与真机运行。
 
 - 签名配置、证书与密码不进入版本库；仓库中的 `build-profile.json5` 不包含 `signingConfigs`
 
-[Unreleased]: https://github.com/Lobing11/opencode-harmony/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Lobing11/opencode-harmony/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Lobing11/opencode-harmony/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Lobing11/opencode-harmony/releases/tag/v0.1.0

@@ -8,7 +8,7 @@ The phone is a client only: OpenCode Server runs on a PC and is reached over the
 - Project name: `OpenCodeHarmony` (directory); repo name `opencode-harmony`
 - Bundle name: `com.lobing.opencodeharmony`
 - Template: Empty Ability, Stage model, Application
-- Version: `0.1.0` / `versionCode 10000` — see `docs/CONVENTIONS.md` before changing it
+- Version: `0.2.0` / `versionCode 20000` — see `docs/CONVENTIONS.md` before changing it
 
 ## Environment (verified on the development machine)
 - DevEco Studio 26.0.0.851 — `D:\DevEco Studio`
