@@ -7,6 +7,14 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 复核 `GET /openapi.json` 全量 schema 与 `@opencode/protocol@2.6.4` 类型定义：
+  `ServerInfo` 补齐为完整响应结构（必填 `version`/`pid`/`urls`/`paths`，可选 `hostname`/`capabilities`），
+  健康检查仍只依赖 `version`；错误响应结构 `{_tag, message}` 与现有分类一致
+  （`httpApiStatus`：401 `UnauthorizedError` → 认证失败，400 `InvalidRequestError` 归入其他 4xx → 服务端错误，
+  404 → 接口不存在；`/api/info` 规范本身只声明 200/400/401）
+
 ## [0.2.0] - 2026-12-19
 
 M1 连接 Windows OpenCode Server：网络层、服务器配置页、凭据安全存储、健康检查。
@@ -19,8 +27,8 @@ M1 连接 Windows OpenCode Server：网络层、服务器配置页、凭据安�
     404、其他服务端错误、响应格式异常、未知错误各自显示不同提示
   - 配置页冷启动读取到已保存配置后自动检查；按钮改为“保存并测试连接”；输入变化会清除旧状态
   - 本地单元测试 52 → 59（新增 7 个 `HealthCheckService` 用例）
-  - 注：验证时本机 OpenCode Server 未运行，未能重新拉取 `/openapi.json` 核对完整响应结构，
-    仅使用此前实测响应中的 `version` 字段，待服务端可达时复核
+  - 注：验证时本机 OpenCode Server 未运行，未重新拉取 `/openapi.json`；完整响应结构已后续通过官方 OpenAPI
+    规范与 `@opencode/protocol@2.6.4` 复核（见 Unreleased）
 - **M1-4 凭据安全存储** `entry/src/main/ets/storage/`
   - `CredentialStore`：密码存入 Asset Store Kit（别名 `opencode_server_password`，
     `DEVICE_FIRST_UNLOCKED`）；重复保存命中“已存在”(24000003) 时改走 `asset.update`

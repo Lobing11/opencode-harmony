@@ -10,7 +10,14 @@ import {
 } from '../main/ets/services/HealthCheckService';
 
 class FakeInfoClient implements ServerInfoClient {
-  info: ServerInfo | null = { version: '2.6.4' };
+  info: ServerInfo | null = {
+    version: '2.6.4',
+    pid: 1234,
+    hostname: 'dev-pc',
+    urls: ['http://127.0.0.1:4096'],
+    paths: { tmp: '/tmp' },
+    capabilities: { persistentPty: true }
+  };
   error: OpenCodeError | undefined = undefined;
   unexpected: boolean = false;
 
@@ -44,9 +51,17 @@ export default function healthCheckTest() {
       expect(result.statusCode).assertEqual(200);
     });
 
+    it('accepts a ServerInfo with optional fields omitted', 0, async () => {
+      const client: FakeInfoClient = new FakeInfoClient();
+      client.info = { version: '2.6.4', pid: 0, urls: [], paths: { tmp: '/tmp' } };
+      const result: HealthCheckResult = await checkWith(client);
+      expect(result.isConnected).assertTrue();
+      expect(result.version).assertEqual('2.6.4');
+    });
+
     it('treats a response without a version as a protocol error', 0, async () => {
       const client: FakeInfoClient = new FakeInfoClient();
-      client.info = { version: '' };
+      client.info = { version: '', pid: 1234, urls: [], paths: { tmp: '/tmp' } };
       const empty: HealthCheckResult = await checkWith(client);
       expect(empty.isConnected).assertFalse();
       expect(empty.errorKind).assertEqual(OpenCodeErrorKind.Protocol);
