@@ -52,7 +52,7 @@
 |---|---|---|---|
 | M1-1 | `network/` 下封装 HTTP 客户端，注入 Basic Auth（用户名固定 `opencode`） | 本地单元测试可构造正确 `Authorization` 头，多字节字符不乱码 | ✅ 30/30 |
 | M1-2 | 明文 HTTP 白名单：`network_config.json` + `module.json5` 注册 | 手机请求 `http://<PC-IP>:4096/api/info` 不被系统拦截 | ✅ 实测 |
-| M1-3 | 服务器配置页：IP / 端口 / 密码表单 + 输入校验 | 非法 IP、空密码给出即时提示 | ⬜ |
+| M1-3 | 服务器配置页：IP / 端口 / 密码表单 + 输入校验 | 非法 IP、空密码给出即时提示 | ✅ 真机 |
 | M1-4 | `storage/` 用 `@ohos.security.asset` 存取密码 | 杀进程重启后配置还在；日志与界面不出现明文密码 | ⬜ |
 | M1-5 | 健康检查：`GET /api/info` | 成功显示服务端版本与"已连接"；401 / 拒绝连接 / 超时给不同提示 | ⬜ |
 
@@ -214,7 +214,7 @@ chore(release): 0.1.0 → 0.2.0
 powershell -ExecutionPolicy Bypass -File scripts\test.ps1
 ```
 
-结果文件 `entry\.test\default\intermediates\test\coverage_data\test_result.txt`，末行形如 `Tests run: 30, Failure: 0, Error: 0, Pass: 30, Ignore: 0`。**看这一行，不看 BUILD SUCCESSFUL** —— 编译通过但用例报错时，hvigor 依然是成功的。
+结果文件 `entry\.test\default\intermediates\test\coverage_data\test_result.txt`，末行形如 `Tests run: 45, Failure: 0, Error: 0, Pass: 45, Ignore: 0`。**看这一行，不看 BUILD SUCCESSFUL** —— 编译通过但用例报错时，hvigor 依然是成功的。
 
 ## 9. 服务端联调 SOP
 

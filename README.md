@@ -2,7 +2,7 @@
 
 > HarmonyOS 7（API 26）原生 OpenCode 客户端 —— 用手机连上电脑上的 OpenCode Server，随时看项目、管会话、和 AI 编程助手对话。
 
-**当前版本 `0.1.0`** · 阶段 **M0 完成**（工程骨架 / 构建 / 真机运行）· 状态：开发中
+**当前版本 `0.1.0`** · 阶段 **M1 进行中**（已完成 M1-1 网络层、M1-2 明文策略、M1-3 服务器配置页）· 状态：开发中
 
 ## 这是什么
 
@@ -23,13 +23,15 @@
 
 **M0 已完成并真机验证**：构建 → 签名 → 安装 → 启动，运行在 HarmonyOS 7.0.0 / API 26（MRT-AL10）。
 
+**M1 进行中**：网络层与 Basic Auth、明文 HTTP 策略、服务器配置页（IP / 端口 / 密码即时校验）已完成并真机验证；待做凭据安全存储（M1-4）与健康检查（M1-5）。
+
 <img src="docs/assets/m0-hello.png" alt="M0 真机运行" width="240">
 
 ## 功能范围（v1）
 
 | 编号 | 功能 | 说明 | 状态 |
 |---|---|---|---|
-| F01 | 服务器配置 | 输入电脑 IP、端口和密码 | ⬜ |
+| F01 | 服务器配置 | 输入电脑 IP、端口和密码 | ✅ |
 | F02 | 身份认证 | HTTP Basic Auth（用户名固定 `opencode`） | ⬜ |
 | F03 | 健康检查 | `GET /api/info` 判断连通与版本 | ⬜ |
 | F04 | 项目列表 | 列出服务端可见的项目 | ⬜ |
@@ -72,7 +74,7 @@ powershell -ExecutionPolicy Bypass -File scripts/build.ps1
 powershell -ExecutionPolicy Bypass -File scripts\test.ps1
 ```
 
-脚本会读结果文件判定成败，末行应形如 `Tests run: 30, Failure: 0, Error: 0, Pass: 30, Ignore: 0`。
+脚本会读结果文件判定成败，末行应形如 `Tests run: 45, Failure: 0, Error: 0, Pass: 45, Ignore: 0`。
 注意 `hvigor` 在用例失败时依然报 `BUILD SUCCESSFUL`，别只看构建结论。
 
 ### 3. 装到手机

@@ -3,6 +3,30 @@
     {
       "name": "start_window_background",
       "value": "#FFFFFF"
+    },
+    {
+      "name": "page_background",
+      "value": "#F1F3F5"
+    },
+    {
+      "name": "input_background",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "text_primary",
+      "value": "#182431"
+    },
+    {
+      "name": "text_secondary",
+      "value": "#5F6B7A"
+    },
+    {
+      "name": "error_text",
+      "value": "#D93026"
+    },
+    {
+      "name": "success_text",
+      "value": "#1F8A4C"
     }
   ]
 }

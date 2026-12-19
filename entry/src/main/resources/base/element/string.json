@@ -15,6 +15,86 @@
     {
       "name": "permission_internet_reason",
       "value": "连接局域网内的 OpenCode Server"
+    },
+    {
+      "name": "server_config_title",
+      "value": "连接 OpenCode Server"
+    },
+    {
+      "name": "server_config_subtitle",
+      "value": "输入电脑上 OpenCode Server 的局域网地址与密码，手机与电脑需连接同一个 Wi-Fi。"
+    },
+    {
+      "name": "address_label",
+      "value": "电脑 IP 地址"
+    },
+    {
+      "name": "address_placeholder",
+      "value": "例如 192.168.1.10"
+    },
+    {
+      "name": "port_label",
+      "value": "端口"
+    },
+    {
+      "name": "port_placeholder",
+      "value": "4096"
+    },
+    {
+      "name": "password_label",
+      "value": "密码"
+    },
+    {
+      "name": "password_placeholder",
+      "value": "电脑上的 OPENCODE_PASSWORD"
+    },
+    {
+      "name": "check_config_button",
+      "value": "检查配置"
+    },
+    {
+      "name": "config_valid_message",
+      "value": "配置格式正确"
+    },
+    {
+      "name": "config_invalid_message",
+      "value": "请先修正上面标红的项"
+    },
+    {
+      "name": "error_address_empty",
+      "value": "请输入电脑的 IP 地址"
+    },
+    {
+      "name": "error_address_ipv6",
+      "value": "暂不支持 IPv6，请填写电脑的 IPv4 地址"
+    },
+    {
+      "name": "error_address_scheme",
+      "value": "只填 IP 地址，不要带 http:// 或 https://"
+    },
+    {
+      "name": "error_address_has_port",
+      "value": "IP 地址里不要带端口，请把端口填到端口框"
+    },
+    {
+      "name": "error_address_invalid",
+      "value": "IP 地址格式不正确，例如 192.168.1.10"
+    },
+    {
+      "name": "error_port_empty",
+      "value": "请输入端口号"
+    },
+    {
+      "name": "error_port_not_number",
+      "value": "端口只能包含数字"
+    },
+    {
+      "name": "error_port_out_of_range",
+      "value": "端口范围是 1–65535"
+    },
+    {
+      "name": "error_password_empty",
+      "value": "请输入密码"
     }
   ]
 }

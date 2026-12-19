@@ -83,3 +83,139 @@ export function buildRequestUrl(baseUrl: string, path: string): string {
   const cleanPath: string = path.startsWith('/') ? path : `/${path}`;
   return `${baseUrl}${cleanPath}`;
 }
+
+/**
+ * Form-level validation for the server configuration page (M1-3).
+ *
+ * These checks are stricter than `normalizeBaseUrl`: the form has separate
+ * address / port / password fields, so the address must be a bare IPv4 literal
+ * instead of a full URL. Each check returns an issue enum rather than a message
+ * so the UI can map it to a localized string resource.
+ */
+export enum AddressIssue {
+  None = 'none',
+  Empty = 'empty',
+  Ipv6Unsupported = 'ipv6Unsupported',
+  HasScheme = 'hasScheme',
+  ContainsPort = 'containsPort',
+  InvalidIpv4 = 'invalidIpv4'
+}
+
+export enum PortIssue {
+  None = 'none',
+  Empty = 'empty',
+  NotANumber = 'notANumber',
+  OutOfRange = 'outOfRange'
+}
+
+export enum PasswordIssue {
+  None = 'none',
+  Empty = 'empty'
+}
+
+export interface ServerConfigInput {
+  address: string;
+  portText: string;
+  password: string;
+}
+
+export interface ServerConfigValidation {
+  addressIssue: AddressIssue;
+  portIssue: PortIssue;
+  passwordIssue: PasswordIssue;
+}
+
+/**
+ * Strict dotted-quad IPv4 check: four decimal octets in 0-255, no leading
+ * zeros (they are ambiguous and never what a user means here), no whitespace.
+ */
+export function isValidIpv4(text: string): boolean {
+  const parts: string[] = text.split('.');
+  if (parts.length !== 4) {
+    return false;
+  }
+  for (let index = 0; index < parts.length; index++) {
+    const part: string = parts[index];
+    if (part.length === 0 || part.length > 3) {
+      return false;
+    }
+    if (part.length > 1 && part.charCodeAt(0) === 0x30) {
+      return false;
+    }
+    let value: number = 0;
+    for (let position = 0; position < part.length; position++) {
+      const code: number = part.charCodeAt(position);
+      if (code < 0x30 || code > 0x39) {
+        return false;
+      }
+      value = value * 10 + (code - 0x30);
+    }
+    if (value > 255) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Validates the address field. Recognises the mistakes users actually make
+ * when copying from a terminal (`http://`, `ip:port`, IPv6) so each gets a
+ * specific hint instead of a generic "invalid IP".
+ */
+export function validateAddress(text: string): AddressIssue {
+  const trimmed: string = text.trim();
+  if (trimmed.length === 0) {
+    return AddressIssue.Empty;
+  }
+  const lower: string = trimmed.toLowerCase();
+  if (lower.startsWith('http://') || lower.startsWith('https://')) {
+    return AddressIssue.HasScheme;
+  }
+  if (trimmed.startsWith('[')) {
+    return AddressIssue.Ipv6Unsupported;
+  }
+  const firstColon: number = trimmed.indexOf(':');
+  if (firstColon >= 0) {
+    if (firstColon !== trimmed.lastIndexOf(':')) {
+      return AddressIssue.Ipv6Unsupported;
+    }
+    const hostPart: string = trimmed.substring(0, firstColon);
+    const portPart: string = trimmed.substring(firstColon + 1);
+    if (isValidIpv4(hostPart) && (portPart.length === 0 || isAllDigits(portPart))) {
+      return AddressIssue.ContainsPort;
+    }
+    return AddressIssue.InvalidIpv4;
+  }
+  return isValidIpv4(trimmed) ? AddressIssue.None : AddressIssue.InvalidIpv4;
+}
+
+export function validatePortText(text: string): PortIssue {
+  const trimmed: string = text.trim();
+  if (trimmed.length === 0) {
+    return PortIssue.Empty;
+  }
+  if (!isAllDigits(trimmed)) {
+    return PortIssue.NotANumber;
+  }
+  const value: number = Number.parseInt(trimmed, 10);
+  if (!isValidPort(value)) {
+    return PortIssue.OutOfRange;
+  }
+  return PortIssue.None;
+}
+
+/**
+ * Only checks that a password was entered. The value itself is never trimmed
+ * or altered here; it is passed to Basic Auth exactly as typed.
+ */
+export function validatePassword(password: string): PasswordIssue {
+  return password.trim().length === 0 ? PasswordIssue.Empty : PasswordIssue.None;
+}
+
+export function validateServerConfig(input: ServerConfigInput): ServerConfigValidation {
+  return {
+    addressIssue: validateAddress(input.address),
+    portIssue: validatePortText(input.portText),
+    passwordIssue: validatePassword(input.password)
+  };
+}

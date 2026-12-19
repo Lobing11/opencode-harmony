@@ -9,6 +9,13 @@
 
 ### Added
 
+- **M1-3 服务器配置页** `entry/src/main/ets/pages/ServerConfigPage.ets`（替代模板 `Index.ets` 成为启动页）
+  - 电脑 IP / 端口（默认 4096）/ 密码表单，输入即校验：空值、非法 IPv4、IPv6、`http://` 前缀、
+    把端口写进 IP 各自给出对应提示；点“检查配置”显示整体结果
+  - `ServerAddress.ets` 新增 `isValidIpv4`、`validateAddress`、`validatePortText`、
+    `validatePassword`、`validateServerConfig` 纯函数，页面只做提示文案映射
+  - 页面文案全部走 `string.json`，配色提供深色模式覆盖；密码框默认隐藏并带明文切换图标
+  - 本地单元测试 36 → 45（新增 IPv4 与表单校验用例）
 - **M1-1 网络层骨架** `entry/src/main/ets/network/`
   - `OpenCodeClient`：地址归一化 + Basic Auth + 超时 + 错误分类，提供 `getJson` / `postJson`
   - `BasicAuth`：用户名固定 `opencode`，凭据按 UTF-8 编码后再 Base64（支持中文/emoji 密码）
@@ -32,7 +39,7 @@
 
 ### Planned
 
-- M1-3 服务器配置页、M1-4 凭据安全存储、M1-5 健康检查
+- M1-4 凭据安全存储、M1-5 健康检查
 
 ## [0.1.0] - 2026-11-28
 

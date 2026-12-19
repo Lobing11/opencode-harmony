@@ -2,7 +2,21 @@ import { describe, it, expect } from '@ohos/hypium';
 import { encodeUtf8 } from '../main/ets/utils/utf8';
 import { encodeBase64 } from '../main/ets/utils/base64';
 import { buildAuthorizationHeader, buildCredentialHeader, buildRequestHeaders, OPENCODE_USERNAME } from '../main/ets/network/BasicAuth';
-import { buildRequestUrl, DEFAULT_PORT, isValidPort, normalizeBaseUrl } from '../main/ets/network/ServerAddress';
+import {
+  AddressIssue,
+  buildRequestUrl,
+  DEFAULT_PORT,
+  isValidIpv4,
+  isValidPort,
+  normalizeBaseUrl,
+  PasswordIssue,
+  PortIssue,
+  ServerConfigValidation,
+  validateAddress,
+  validatePassword,
+  validatePortText,
+  validateServerConfig
+} from '../main/ets/network/ServerAddress';
 import { kindForHttpCode, kindForStatus, OpenCodeError, OpenCodeErrorKind } from '../main/ets/network/OpenCodeError';
 import { OpenCodeClient } from '../main/ets/network/OpenCodeClient';
 
@@ -215,6 +229,95 @@ export default function networkTest() {
         failed = true;
       }
       expect(failed).assertTrue();
+    });
+  });
+
+  describe('ipv4Validation', () => {
+    it('accepts dotted quad addresses', 0, () => {
+      expect(isValidIpv4('192.168.1.50')).assertTrue();
+      expect(isValidIpv4('0.0.0.0')).assertTrue();
+      expect(isValidIpv4('255.255.255.255')).assertTrue();
+      expect(isValidIpv4('10.0.0.1')).assertTrue();
+    });
+
+    it('rejects octets above 255 or with the wrong count', 0, () => {
+      expect(isValidIpv4('256.1.1.1')).assertFalse();
+      expect(isValidIpv4('192.168.1')).assertFalse();
+      expect(isValidIpv4('192.168.1.1.1')).assertFalse();
+      expect(isValidIpv4('192.168.1.')).assertFalse();
+      expect(isValidIpv4('')).assertFalse();
+    });
+
+    it('rejects non-numeric and ambiguous octets', 0, () => {
+      expect(isValidIpv4('192.168.1.a')).assertFalse();
+      expect(isValidIpv4('192.168.-1.1')).assertFalse();
+      expect(isValidIpv4('192.168.01.1')).assertFalse();
+      expect(isValidIpv4(' 192.168.1.1')).assertFalse();
+      expect(isValidIpv4('192.168.1.1 ')).assertFalse();
+    });
+  });
+
+  describe('serverConfigValidation', () => {
+    it('accepts a valid address, port and password', 0, () => {
+      expect(validateAddress('192.168.1.50')).assertEqual(AddressIssue.None);
+      expect(validateAddress(' 192.168.1.50 ')).assertEqual(AddressIssue.None);
+      expect(validatePortText('4096')).assertEqual(PortIssue.None);
+      expect(validatePortText(' 65535 ')).assertEqual(PortIssue.None);
+      expect(validatePortText('1')).assertEqual(PortIssue.None);
+      expect(validatePassword('secret')).assertEqual(PasswordIssue.None);
+    });
+
+    it('reports an empty address or password immediately', 0, () => {
+      expect(validateAddress('')).assertEqual(AddressIssue.Empty);
+      expect(validateAddress('   ')).assertEqual(AddressIssue.Empty);
+      expect(validatePassword('')).assertEqual(PasswordIssue.Empty);
+      expect(validatePassword('   ')).assertEqual(PasswordIssue.Empty);
+    });
+
+    it('rejects malformed addresses', 0, () => {
+      expect(validateAddress('not-an-ip')).assertEqual(AddressIssue.InvalidIpv4);
+      expect(validateAddress('999.1.1.1')).assertEqual(AddressIssue.InvalidIpv4);
+      expect(validateAddress('192.168.1')).assertEqual(AddressIssue.InvalidIpv4);
+    });
+
+    it('explains how to fix common paste mistakes', 0, () => {
+      expect(validateAddress('http://192.168.1.50')).assertEqual(AddressIssue.HasScheme);
+      expect(validateAddress('https://192.168.1.50')).assertEqual(AddressIssue.HasScheme);
+      expect(validateAddress('192.168.1.50:4096')).assertEqual(AddressIssue.ContainsPort);
+      expect(validateAddress('::1')).assertEqual(AddressIssue.Ipv6Unsupported);
+      expect(validateAddress('[fe80::1]')).assertEqual(AddressIssue.Ipv6Unsupported);
+      expect(validateAddress('fe80::1')).assertEqual(AddressIssue.Ipv6Unsupported);
+    });
+
+    it('validates the port field', 0, () => {
+      expect(validatePortText('')).assertEqual(PortIssue.Empty);
+      expect(validatePortText('   ')).assertEqual(PortIssue.Empty);
+      expect(validatePortText('abc')).assertEqual(PortIssue.NotANumber);
+      expect(validatePortText('40.96')).assertEqual(PortIssue.NotANumber);
+      expect(validatePortText('-1')).assertEqual(PortIssue.NotANumber);
+      expect(validatePortText('0')).assertEqual(PortIssue.OutOfRange);
+      expect(validatePortText('65536')).assertEqual(PortIssue.OutOfRange);
+      expect(validatePortText('99999999999999999999')).assertEqual(PortIssue.OutOfRange);
+    });
+
+    it('aggregates field issues for the page', 0, () => {
+      const valid: ServerConfigValidation = validateServerConfig({
+        address: '192.168.1.50',
+        portText: '4096',
+        password: 'secret'
+      });
+      expect(valid.addressIssue).assertEqual(AddressIssue.None);
+      expect(valid.portIssue).assertEqual(PortIssue.None);
+      expect(valid.passwordIssue).assertEqual(PasswordIssue.None);
+
+      const invalid: ServerConfigValidation = validateServerConfig({
+        address: '999.1.1.1',
+        portText: '0',
+        password: ''
+      });
+      expect(invalid.addressIssue).assertEqual(AddressIssue.InvalidIpv4);
+      expect(invalid.portIssue).assertEqual(PortIssue.OutOfRange);
+      expect(invalid.passwordIssue).assertEqual(PasswordIssue.Empty);
     });
   });
 }
