@@ -27,6 +27,7 @@ enum PageStatus {
   Timeout = 'timeout',
   ConfigError = 'configError',
   NotFound = 'notFound',
+  InvalidRequest = 'invalidRequest',
   ServerError = 'serverError',
   ProtocolError = 'protocolError',
   UnknownError = 'unknownError'
@@ -44,6 +45,8 @@ function statusForErrorKind(kind: OpenCodeErrorKind): PageStatus {
       return PageStatus.ConfigError;
     case OpenCodeErrorKind.NotFound:
       return PageStatus.NotFound;
+    case OpenCodeErrorKind.InvalidRequest:
+      return PageStatus.InvalidRequest;
     case OpenCodeErrorKind.Server:
       return PageStatus.ServerError;
     case OpenCodeErrorKind.Protocol:
@@ -223,6 +226,8 @@ struct ServerConfigPage {
         return $r('app.string.status_config_error');
       case PageStatus.NotFound:
         return $r('app.string.status_not_found');
+      case PageStatus.InvalidRequest:
+        return $r('app.string.status_invalid_request');
       case PageStatus.ServerError:
         return $r('app.string.status_server_error', `${this.errorStatusCode}`);
       case PageStatus.ProtocolError:

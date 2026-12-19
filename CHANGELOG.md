@@ -7,12 +7,17 @@
 
 ## [Unreleased]
 
+### Added
+
+- 新增 `OpenCodeErrorKind.InvalidRequest`：按 `/openapi.json` 将 HTTP 400 `InvalidRequestError` 单独归类，
+  配置页显示“请求无效（400）”提示，不再归入通用服务端错误
+
 ### Changed
 
 - 复核 `GET /openapi.json` 全量 schema 与 `@opencode/protocol@2.6.4` 类型定义：
   `ServerInfo` 补齐为完整响应结构（必填 `version`/`pid`/`urls`/`paths`，可选 `hostname`/`capabilities`），
   健康检查仍只依赖 `version`；错误响应结构 `{_tag, message}` 与现有分类一致
-  （`httpApiStatus`：401 `UnauthorizedError` → 认证失败，400 `InvalidRequestError` 归入其他 4xx → 服务端错误，
+  （`httpApiStatus`：401 `UnauthorizedError` → 认证失败，400 `InvalidRequestError` → `InvalidRequest`，
   404 → 接口不存在；`/api/info` 规范本身只声明 200/400/401）
 
 ## [0.2.0] - 2026-12-19

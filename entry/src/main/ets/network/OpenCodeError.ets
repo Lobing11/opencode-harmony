@@ -4,12 +4,14 @@
  * Every failure is classified so the UI can say something useful instead of
  * "request failed". Classification is a pure function, which keeps it testable
  * without a device:
- *   - HTTP status        -> Unauthorized / NotFound / Server
+ *   - HTTP status        -> Unauthorized / InvalidRequest / NotFound / Server
  *   - BusinessError code -> Timeout / Connection / Config / Protocol
  */
 export enum OpenCodeErrorKind {
   /** 401: wrong password (or the server is not the one the user thinks). */
   Unauthorized = 'unauthorized',
+  /** 400: the server rejected the request as invalid (InvalidRequestError). */
+  InvalidRequest = 'invalidRequest',
   /** 404: route does not exist on this server version. */
   NotFound = 'notFound',
   /** Other 4xx/5xx responses. */
@@ -39,6 +41,9 @@ export class OpenCodeError extends Error {
 }
 
 export function kindForStatus(status: number): OpenCodeErrorKind {
+  if (status === 400) {
+    return OpenCodeErrorKind.InvalidRequest;
+  }
   if (status === 401) {
     return OpenCodeErrorKind.Unauthorized;
   }

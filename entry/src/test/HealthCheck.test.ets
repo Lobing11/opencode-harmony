@@ -79,6 +79,15 @@ export default function healthCheckTest() {
       expect(result.statusCode).assertEqual(401);
     });
 
+    it('classifies a 400 as an invalid request', 0, async () => {
+      const client: FakeInfoClient = new FakeInfoClient();
+      client.error = new OpenCodeError(OpenCodeErrorKind.InvalidRequest, 'HTTP 400', 400);
+      const result: HealthCheckResult = await checkWith(client);
+      expect(result.isConnected).assertFalse();
+      expect(result.errorKind).assertEqual(OpenCodeErrorKind.InvalidRequest);
+      expect(result.statusCode).assertEqual(400);
+    });
+
     it('keeps connection, timeout and config failures apart', 0, async () => {
       const client: FakeInfoClient = new FakeInfoClient();
       client.error = new OpenCodeError(OpenCodeErrorKind.Connection, 'refused');

@@ -180,7 +180,9 @@ export default function networkTest() {
 
   describe('errorMapping', () => {
     it('classifies HTTP statuses', 0, () => {
+      expect(kindForStatus(400)).assertEqual(OpenCodeErrorKind.InvalidRequest);
       expect(kindForStatus(401)).assertEqual(OpenCodeErrorKind.Unauthorized);
+      expect(kindForStatus(403)).assertEqual(OpenCodeErrorKind.Server);
       expect(kindForStatus(404)).assertEqual(OpenCodeErrorKind.NotFound);
       expect(kindForStatus(500)).assertEqual(OpenCodeErrorKind.Server);
     });

@@ -97,6 +97,10 @@
       "value": "接口不存在（404）：请确认对方是 OpenCode Server，且版本匹配"
     },
     {
+      "name": "status_invalid_request",
+      "value": "请求无效（400）：请求参数或格式不被服务端接受"
+    },
+    {
       "name": "status_server_error",
       "value": "服务端返回错误（HTTP %s）"
     },
