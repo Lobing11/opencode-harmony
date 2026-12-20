@@ -2,7 +2,7 @@
 
 > HarmonyOS 7（API 26）原生 OpenCode 客户端 —— 用手机连上电脑上的 OpenCode Server，随时看项目、管会话、和 AI 编程助手对话。
 
-**当前版本 `0.5.0`** · 阶段 **M5 进行中**（自动重连、错误分类与全局 UI 打磨已完成并真机验证）· 状态：开发中
+**当前版本 `1.0.0`** · 阶段 **M5 完成**（自动重连、错误分类、UI 打磨、真机回归与 30 分钟稳定性验收已通过）· 状态：正式发布
 
 ## 这是什么
 
@@ -31,7 +31,7 @@
 
 **M4 已完成并真机验证**：`SseParser` / `EventStreamClient` 订阅 `GET /api/event`，`ChatService` 提供消息历史、`POST prompt` 与事件流；`ChatPage` 支持逐字流式回复、断流错误与重连、工具调用卡片（流式事件 + 历史 tool part）、完成摘要（tokens/结束原因）、结构化错误与中断原因展示。已完成消息通过 ArkWeb + 本地 markdown-it 渲染 Markdown，代码块带语言标签与复制按钮，CSP 仅允许本地资源。真机实测回复按增量事件逐字增长（276 → 490 → 670 → 690 字，SSE 41 个 delta / 5.8 秒），中断/失败/完成状态与 Markdown 表格/列表/代码块渲染均通过。M4 里程碑已于 `0.5.0` 发布。
 
-**M5 进行中**：已完成 SSE 断线自动重连（指数退避）、错误分类与服务端错误体展示、全局 UI 打磨（统一中性色设计令牌与浅/深色主题、重构项目/会话/新建/聊天/配置页面的卡片、按钮、输入框与状态提示，并同步 Markdown 样式）。`codelinter` 全量检查已清零（0 缺陷）；Nova 真机回归（冷启动、杀进程、锁屏恢复、切换网络）已通过；30 分钟连续稳定性验收已通过（72 轮、0 崩溃、0 凭据日志泄漏）；`v1.0.0` 发布待做。
+**M5 已完成并真机验证**：SSE 断线自动重连（指数退避）、错误分类与服务端错误体展示、全局 UI 打磨（统一中性色设计令牌与浅/深色主题、重构项目/会话/新建/聊天/配置页面的卡片、按钮、输入框与状态提示，并同步 Markdown 样式）。`codelinter` 全量检查清零（0 缺陷）；Nova 真机回归（冷启动、杀进程、锁屏恢复、切换网络）通过；30 分钟连续稳定性验收通过（72 轮、0 崩溃、0 凭据日志泄漏）。M5 里程碑已发布为 `v1.0.0`。
 
 <img src="docs/assets/m0-hello.png" alt="M0 真机运行" width="240">
 
@@ -40,7 +40,7 @@
 | 编号 | 功能 | 说明 | 状态 |
 |---|---|---|---|
 | F01 | 服务器配置 | 输入电脑 IP、端口和密码 | ✅ |
-| F02 | 身份认证 | HTTP Basic Auth（用户名固定 `opencode`） | ⬜ |
+| F02 | 身份认证 | HTTP Basic Auth（用户名固定 `opencode`） | ✅ |
 | F03 | 健康检查 | `GET /api/info` 判断连通与版本 | ✅ |
 | F04 | 项目列表 | 列出服务端可见的项目 | ✅ |
 | F05 | 会话列表 | 查看已有会话 | ✅ |
@@ -69,7 +69,10 @@ v1 明确排除：终端、文件浏览、Git Diff、工具审批、MCP、语音
 ### 1. 构建
 
 ```powershell
+# 调试构建
 powershell -ExecutionPolicy Bypass -File scripts/build.ps1
+# 发布构建（v1.0.0 使用）
+powershell -ExecutionPolicy Bypass -File scripts/build.ps1 -Mode release -Clean
 ```
 
 产物：`entry/build/default/outputs/default/entry-default-signed.hap`

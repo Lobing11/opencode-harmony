@@ -7,27 +7,35 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-20
+
+M5 安全、体验与发布：SSE 断线自动重连、错误分类与全局 UI 打磨完成，通过真机回归与 30 分钟连续稳定性验收，发布 v1.0.0。
+
 ### Added
 
-- **M5（进行中）SSE 断线自动重连与指数退避**
+- **M5 SSE 断线自动重连与指数退避**
   - `network/ReconnectBackoff`：默认退避 1s/2s/4s/8s/16s/30s 封顶，连接收到数据后重置；
     408/429/5xx 与网络类错误可重试，400/401/403/404/Config 不重连
   - `EventStreamClient`：断开/异常后自动按退避重连，`stop()` 取消定时器；
     `ChatPage` 显示“正在自动重连（第 %s 次，间隔 %s 秒）…”，重连成功回读消息并清除残留错误提示
   - 真机验证：断开服务端后依次显示第 1 次（1 秒）、第 2 次（2 秒）、第 3 次（4 秒）；服务端恢复后自动连回“实时连接已建立”
   - 本地单元测试 115 → 121（新增退避序列与可重试分类用例）
-- **M5（进行中）错误分类与提示细化**
+- **M5 错误分类与提示细化**
   - `OpenCodeError` 新增 `Forbidden`（403）/ `Conflict`（409）/ `RateLimited`（429）/ `ServerUnavailable`（502–504）；
     解析非 2xx 响应体 `{_tag,message}` 并经 `serverDetailOf` 在错误卡片中展示服务端信息（截断 200 字）
   - `HealthCheckService`、`ErrorMessages`、`ReconnectBackoff` 与各页面同步新分类与详情；
     `ServerConfigPage` 移除已废弃的 `getContext` 调用
-- **M5（进行中）全局 UI 打磨**
+- **M5 全局 UI 打磨**
   - 设计令牌改为中性灰画布 + 纯白表面 + 单一主色，新增 `surface_muted`、`text_tertiary`、`error_background`、
     `success_background`、`warning_text/background`、`on_accent_text` 及对应暗色值
   - 重构项目列表、会话列表、新建会话、服务器设置与聊天页：统一 8pt 间距、16 圆角卡片 / 12 圆角按钮与输入框、
     连接状态点、错误/重试/完成提示卡片、工具卡片与输入区；Markdown 样式同步并完成真机截图检查
   - 真机验证：403/409/429 错误卡片与服务端详情正确展示，重试恢复正常；各页面截图目视检查通过
   - 本地单元测试 121 → 124（新增状态码分类、错误体解析、健康检查详情与退避可重试用例）
+- **M5 发布验收**
+  - `codelinter` 全量检查清零（0 缺陷）
+  - Nova 真机回归通过：冷启动恢复选中项目与会话、生成中强杀后重启回读完整回复、锁屏解锁后 SSE 自动重连、Wi-Fi 切换后自动重连并恢复收发
+  - 30 分钟连续稳定性验收通过：72 轮消息全部完成、12 次断流重连与 4 次页面切换全部成功，0 崩溃、0 凭据日志泄漏，内存 158–176 MiB
 
 ## [0.5.0] - 2026-12-20
 
@@ -161,7 +169,8 @@ M0 工程初始化与真机运行。
 
 - 签名配置、证书与密码不进入版本库；仓库中的 `build-profile.json5` 不包含 `signingConfigs`
 
-[Unreleased]: https://github.com/Lobing11/opencode-harmony/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/Lobing11/opencode-harmony/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Lobing11/opencode-harmony/releases/tag/v1.0.0
 [0.5.0]: https://github.com/Lobing11/opencode-harmony/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Lobing11/opencode-harmony/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Lobing11/opencode-harmony/releases/tag/v0.3.0
