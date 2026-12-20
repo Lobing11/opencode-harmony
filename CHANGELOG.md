@@ -9,7 +9,7 @@
 
 ## [1.1.0] - 2026-12-20
 
-V1.1 完成：PC Bridge 伴随服务、设备配对与令牌管理、传输中心、远程文件选择与保存、关于页与检查更新，以及安全专项与回归验收。版本号按 docs/CONVENTIONS.md 公式 `1×1,000,000 + 1×10,000 + 0×100 = 1,010,000`，`AppScope/app.json5` 已更新为 `versionName 1.1.0` / `versionCode 1010000`。
+V1.1 完成：PC Bridge 伴随服务、设备配对与令牌管理、传输中心、远程文件选择与保存、关于页与检查更新，以及安全专项与回归验收。版本号按 docs/CONVENTIONS.md 公式 `1×1,000,000 + 1×10,000 + 0×100 = 1,010,000`，`AppScope/app.json5` 已更新为 `versionName 1.1.0` / `versionCode 1010000`。Release：<https://github.com/Lobing11/opencode-harmony/releases/tag/v1.1.0>（附件 `entry-default-signed.hap`，889,980 B）。
 
 ### Added
 

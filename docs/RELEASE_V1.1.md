@@ -1,10 +1,10 @@
 # OpenCode Harmony v1.1.0 发布说明与内测分发记录
 
-> 状态：**发版执行中**（2026-12-20；用户已明确授权全套发版。版本号已更新、release 包已重建，待 commit/tag 与 GitHub Release）。
+> 状态：**已发布**（2026-12-20 22:28 CST）。Release：<https://github.com/Lobing11/opencode-harmony/releases/tag/v1.1.0>；附件 `entry-default-signed.hap`（889,980 B，SHA-256 `f4310ab8803c3a73356779004289ad8a3dd702c0678dcad84af15cb2baed08b9`）。
 > 版本：`versionName = 1.1.0`，`versionCode = 1,010,000`（按 `docs/CONVENTIONS.md` 公式 `1×1,000,000 + 1×10,000 + 0×100` 计算）；`AppScope/app.json5` 已更新为 `1.1.0 / 1010000`。
-> 日期：2026-12-20 · 验收与证据见 [ACCEPTANCE_V1.1.md](./ACCEPTANCE_V1.1.md)
+> 日期：2026-12-20 · 验收与证据见 [ACCEPTANCE_V1.1.md](./ACCEPTANCE_V1.1.md) · 下载：<https://github.com/Lobing11/opencode-harmony/releases/download/v1.1.0/entry-default-signed.hap>
 
-## GitHub Release Notes 草稿（可直接粘贴）
+## GitHub Release Notes（已发布到 v1.1.0）
 
 ### Title
 
@@ -49,13 +49,14 @@ node bridge\src\main.ts --host 0.0.0.0 --port 4098
 |---|---|---|
 | 1. 改版本号 | 已完成 | `AppScope/app.json5`：`versionName` → `1.1.0`，`versionCode` → `1010000`（`docs/CONVENTIONS.md` 公式 `1×1,000,000 + 1×10,000 + 0×100`） |
 | 2. 重出 release 包 | 已完成 | `powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Mode release -Clean` → `entry-default-signed.hap`（889,980 B，unsigned 847,585 B） |
-| 3. 提交与打 tag | 执行中 | 提交工作区变更到 `main` 并打标注 tag `v1.1.0`（仅含通过真机验收的提交） |
-| 4. 创建 GitHub Release | 待执行 | 标题 `v1.1.0 — PC Bridge 文件互传、设备配对与检查更新`，附件为 release HAP；Notes 取上方草稿 |
+| 3. 提交与打 tag | 已完成 | 发版提交 `a9928cd`（`release(v1.1)`：收尾 Sprint 3 修复与发布文档，版本号升至 1.1.0）→ `main`；标注 tag `v1.1.0`（`bb10ebb`，与 `v1.0.0` 同格式）已推送 |
+| 4. 创建 GitHub Release | 已完成 | 标题 `v1.1.0 — PC Bridge 文件互传、设备配对与检查更新`，Notes 取上方草稿；附件 `entry-default-signed.hap` 上传成功（889,980 B，state=uploaded），GitHub digest 与本地 SHA-256 一致 |
 | 5. 内测分发 | 可选 | 未上传任何公共分发渠道 |
 
 ## 内测分发与验收记录
 
 - 构建命令：`powershell -ExecutionPolicy Bypass -File scripts/build.ps1 -Mode release -Clean` → `entry/build/default/outputs/default/entry-default-signed.hap`（签名产物；同时生成 unsigned 包与 mapping/symbol）。
+- v1.1.0 release 包复核：signed HAP 889,980 B（unsigned 847,585 B），SHA-256 `f4310ab8803c3a73356779004289ad8a3dd702c0678dcad84af15cb2baed08b9`；包内 `module.json` 为 `app.versionName 1.1.0` / `app.versionCode 1010000`；真机覆盖安装后 `bm dump` 与关于页均显示 `版本 1.1.0 (1010000)`。
 - 真机安装：`hdc install -r entry-default-signed.hap` 成功，`aa start -a EntryAbility -b com.lobing.opencodeharmony` 启动正常，既有数据（OpenCode 配置/会话、设备配对、传输历史/缓存）保留。
 - 发布包内容检查：ZIP 内 18 个条目（`ets/modules.abc`、`resources.index`、`resources/rawfile/markdown/*` 等）；`modules.abc` 中检索 `FilePickerPocPage`/`NetworkPocPage`/`PocNetworkPage`/`PocFileStore`/`NetworkPocService`/`BackgroundTaskService` 均为 0 命中；仅 `resources.index` 中残留未被入口引用的 PoC 文案字符串资源（不影响功能，可在后续清理）。
 - PoC 调试件处理：`entry/src/main/ets/pages/FilePickerPocPage.ets`、`pages/NetworkPocPage.ets`、`services/NetworkPocService.ets`、`services/BackgroundTaskService.ets`、`storage/PocFileStore.ets` 已在文件头标注 `DEBUG-ONLY`，无路由注册、无发布入口、未进入 `modules.abc`；如需调试，按文件头注释重新在 `HomePage.pageMap` 注册并添加仅开发入口。未删除任何文件（遵守发布边界）。
