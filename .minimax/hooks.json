@@ -1,0 +1,44 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "注入接力工作流上下文",
+            "command": "echo '本仓库按 docs/ROADMAP.md §8 接力工作流推进：开工先读 §4 任务板、§8 接力工作流与 §9 进度日志；有 [~] 先续做，否则取编号最小的 [ ]；每完成一个可验证切片立即更新 §4 勾选与 §9 日志；未验证不得勾选；不提交、不推送、不发版，除非用户明确要求。'; exit 0",
+            "commandWindows": "[Console]::Out.WriteLine('本仓库按 docs/ROADMAP.md §8 接力工作流推进：开工先读 §4 任务板、§8 接力工作流与 §9 进度日志；有 [~] 先续做，否则取编号最小的 [ ]；每完成一个可验证切片立即更新 §4 勾选与 §9 日志；未验证不得勾选；不提交、不推送、不发版，除非用户明确要求。'); exit 0",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "bash",
+        "hooks": [
+          {
+            "type": "command",
+            "name": "提交前必须同步任务板与进度日志",
+            "command": "payload=$(cat); case \"$payload\" in *\"git commit\"*) if git status --porcelain --untracked-files=all | grep -q 'docs/ROADMAP.md'; then exit 0; fi; echo '提交前请先更新 docs/ROADMAP.md：§4 任务板勾选 + §9 进度日志（依据 ROADMAP §8.2 第 5 步）' >&2; exit 2;; esac; exit 0",
+            "commandWindows": "$payload = [Console]::In.ReadToEnd(); if ($payload -match 'git commit') { $s = git status --porcelain --untracked-files=all; if (-not ($s -match 'docs/ROADMAP.md')) { [Console]::Error.WriteLine('提交前请先更新 docs/ROADMAP.md：§4 任务板勾选 + §9 进度日志（依据 ROADMAP §8.2 第 5 步）'); exit 2 } }; exit 0",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "收工自检：代码改动须配套任务板",
+            "command": "payload=$(cat); case \"$payload\" in *'\"stop_hook_active\":true'*|*'\"stop_hook_active\": true'*) exit 0;; esac; s=$(git status --porcelain --untracked-files=all); if printf '%s' \"$s\" | grep -q 'entry/src' && ! printf '%s' \"$s\" | grep -q 'docs/ROADMAP.md'; then echo '还有代码改动没有同步 docs/ROADMAP.md（§4 任务板 / §9 进度日志），请先更新再结束。' >&2; exit 2; fi; exit 0",
+            "commandWindows": "$payload = [Console]::In.ReadToEnd(); if ($payload.Contains('\"stop_hook_active\":true') -or $payload.Contains('\"stop_hook_active\": true')) { exit 0 }; $s = git status --porcelain --untracked-files=all; if (($s -match 'entry/src') -and -not ($s -match 'docs/ROADMAP.md')) { [Console]::Error.WriteLine('还有代码改动没有同步 docs/ROADMAP.md（§4 任务板 / §9 进度日志），请先更新再结束。'); exit 2 }; exit 0",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
