@@ -10,6 +10,7 @@ import { AppState, getAppState } from '../store/AppState';
 import { AppStateStore } from '../store/AppStateStore';
 import { errorMessageFor } from '../utils/ErrorMessages';
 import { SessionListParams } from './SessionListPage';
+import { DeviceListParams } from './DeviceListPage';
 
 interface ServerConfigParams {
   source: string;
@@ -216,6 +217,11 @@ export struct ProjectListPage {
     this.pathStack.pushPathByName('ServerConfigPage', params);
   }
 
+  private openDevices(): void {
+    const params: DeviceListParams = { mode: 'manage', sharedFiles: [] };
+    this.pathStack.pushPathByName('DeviceListPage', params);
+  }
+
   private projectTitle(project: Project): ResourceStr {
     const name: string = projectDisplayName(project);
     if (name.length === 0) {
@@ -244,18 +250,33 @@ export struct ProjectListPage {
           .alignItems(HorizontalAlign.Start)
           .layoutWeight(1)
 
-          Button($r('app.string.action_server_settings'))
-            .type(ButtonType.Normal)
-            .height(36)
-            .fontSize(13)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.accent'))
-            .backgroundColor($r('app.color.selected_background'))
-            .borderRadius(10)
-            .padding({ left: 12, right: 12 })
-            .onClick(() => {
-              this.openServerConfig();
-            })
+          Row({ space: 8 }) {
+            Button($r('app.string.action_server_settings'))
+              .type(ButtonType.Normal)
+              .height(36)
+              .fontSize(13)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.accent'))
+              .backgroundColor($r('app.color.selected_background'))
+              .borderRadius(10)
+              .padding({ left: 12, right: 12 })
+              .onClick(() => {
+                this.openServerConfig();
+              })
+            Button($r('app.string.action_devices'))
+              .type(ButtonType.Normal)
+              .height(36)
+              .fontSize(13)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.accent'))
+              .backgroundColor($r('app.color.selected_background'))
+              .borderRadius(10)
+              .padding({ left: 12, right: 12 })
+              .onClick(() => {
+                this.openDevices();
+              })
+          }
+          .alignItems(VerticalAlign.Center)
         }
         .width('100%')
         .alignItems(VerticalAlign.Center)

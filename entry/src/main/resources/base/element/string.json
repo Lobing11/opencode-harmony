@@ -455,6 +455,1058 @@
     {
       "name": "error_server_detail",
       "value": "服务端信息：%s"
+    },
+    {
+      "name": "poc_entry_button",
+      "value": "V1.1 PoC：文件选择与流式复制"
+    },
+    {
+      "name": "poc_title",
+      "value": "文件选择 PoC"
+    },
+    {
+      "name": "poc_subtitle",
+      "value": "验证 Picker/系统分享接收、流式复制到沙箱、保存到文件管理、100MB 不 OOM 与重启后的 URI 权限"
+    },
+    {
+      "name": "poc_saved_label",
+      "value": "最近一次 Picker URI"
+    },
+    {
+      "name": "poc_saved_none",
+      "value": "（尚未记录 URI）"
+    },
+    {
+      "name": "poc_saved_name",
+      "value": "%s · %s"
+    },
+    {
+      "name": "poc_probe_label",
+      "value": "当前进程探测结果"
+    },
+    {
+      "name": "poc_probe_none",
+      "value": "尚未探测"
+    },
+    {
+      "name": "poc_probe_ok",
+      "value": "可访问：已读取 %s 字节"
+    },
+    {
+      "name": "poc_probe_fail",
+      "value": "不可访问：错误码 %s，%s"
+    },
+    {
+      "name": "poc_select_document",
+      "value": "选择文件并流式复制到沙箱"
+    },
+    {
+      "name": "poc_select_photo",
+      "value": "选择图片并流式复制到沙箱"
+    },
+    {
+      "name": "poc_record_only",
+      "value": "仅记录 URI（重启权限测试）"
+    },
+    {
+      "name": "poc_probe_now",
+      "value": "重新探测已记录 URI"
+    },
+    {
+      "name": "poc_run_synthetic",
+      "value": "生成 100MB 并流式复制（内存测试）"
+    },
+    {
+      "name": "poc_clear_saved",
+      "value": "清除已记录 URI"
+    },
+    {
+      "name": "poc_progress_format",
+      "value": "%s / %s · %s"
+    },
+    {
+      "name": "poc_log_title",
+      "value": "结果日志（同步输出到 hilog FilePickerPoc）"
+    },
+    {
+      "name": "poc_share_label",
+      "value": "系统分享接收结果"
+    },
+    {
+      "name": "poc_share_none",
+      "value": "尚未收到系统分享（从文件管理或相册分享文件到本应用后自动显示）"
+    },
+    {
+      "name": "poc_save_button",
+      "value": "保存测试文件到文件管理（2MB）"
+    },
+    {
+      "name": "permission_keep_background_reason",
+      "value": "用于在后台持续传输文件并在通知栏显示传输状态"
+    },
+    {
+      "name": "poc_bg_label",
+      "value": "后台/锁屏传输 PoC"
+    },
+    {
+      "name": "poc_bg_none",
+      "value": "尚未运行后台传输测试"
+    },
+    {
+      "name": "poc_bg_continuous",
+      "value": "后台传输 60 秒（开启长时任务）"
+    },
+    {
+      "name": "poc_bg_plain",
+      "value": "后台传输 30 秒（不开启长时任务）"
+    },
+    {
+      "name": "netpoc_entry_button",
+      "value": "V1.1-05 网络 PoC：流式传输 / TLS / WebSocket"
+    },
+    {
+      "name": "netpoc_title",
+      "value": "网络能力 PoC"
+    },
+    {
+      "name": "netpoc_subtitle",
+      "value": "验证 HTTP 流式下载/上传/取消、WebSocket、自签名 TLS 与 caPath 证书校验"
+    },
+    {
+      "name": "netpoc_host_placeholder",
+      "value": "测试服务器地址（如 127.0.0.1）"
+    },
+    {
+      "name": "netpoc_fill_loopback",
+      "value": "填入回环地址 127.0.0.1（经 hdc rport）"
+    },
+    {
+      "name": "netpoc_http_port_label",
+      "value": "HTTP / WS 端口"
+    },
+    {
+      "name": "netpoc_https_port_label",
+      "value": "HTTPS 端口"
+    },
+    {
+      "name": "netpoc_status_label",
+      "value": "当前状态"
+    },
+    {
+      "name": "netpoc_status_idle",
+      "value": "尚未运行网络测试"
+    },
+    {
+      "name": "netpoc_download",
+      "value": "流式下载 50MB"
+    },
+    {
+      "name": "netpoc_download_cancel",
+      "value": "下载并在 2MB 处取消"
+    },
+    {
+      "name": "netpoc_upload",
+      "value": "分块上传 30MB"
+    },
+    {
+      "name": "netpoc_upload_cancel",
+      "value": "上传并在约 2MB 处取消"
+    },
+    {
+      "name": "netpoc_ws",
+      "value": "WebSocket 回显"
+    },
+    {
+      "name": "netpoc_fetch_cert",
+      "value": "获取测试证书（HTTP）"
+    },
+    {
+      "name": "netpoc_https_default",
+      "value": "HTTPS 默认校验（自签名，预期失败）"
+    },
+    {
+      "name": "netpoc_https_ca",
+      "value": "HTTPS 使用 caPath 校验（预期成功）"
+    },
+    {
+      "name": "netpoc_log_title",
+      "value": "结果日志（同步输出到 hilog NetworkPoc）"
+    },
+    {
+      "name": "action_devices",
+      "value": "设备"
+    },
+    {
+      "name": "device_list_title",
+      "value": "设备"
+    },
+    {
+      "name": "device_list_subtitle",
+      "value": "已配对的电脑"
+    },
+    {
+      "name": "device_list_empty_title",
+      "value": "还没有配对的电脑"
+    },
+    {
+      "name": "device_list_empty_desc",
+      "value": "在电脑上运行 OpenCode Harmony Bridge，然后用手机扫码或输入配对码添加。"
+    },
+    {
+      "name": "device_type_bridge",
+      "value": "Bridge 电脑"
+    },
+    {
+      "name": "device_type_address",
+      "value": "Bridge 电脑 · %s"
+    },
+    {
+      "name": "device_status_online",
+      "value": "在线"
+    },
+    {
+      "name": "device_status_offline",
+      "value": "离线"
+    },
+    {
+      "name": "device_status_checking",
+      "value": "检测中"
+    },
+    {
+      "name": "device_last_seen",
+      "value": "上次连接 %s"
+    },
+    {
+      "name": "device_last_seen_never",
+      "value": "尚未连接"
+    },
+    {
+      "name": "device_last_seen_just_now",
+      "value": "刚刚"
+    },
+    {
+      "name": "device_last_seen_just_now_full",
+      "value": "上次连接 刚刚"
+    },
+    {
+      "name": "device_last_seen_minutes",
+      "value": "上次连接 %s 分钟前"
+    },
+    {
+      "name": "device_last_seen_hours",
+      "value": "上次连接 %s 小时前"
+    },
+    {
+      "name": "device_last_seen_days",
+      "value": "上次连接 %s 天前"
+    },
+    {
+      "name": "device_rename_title",
+      "value": "重命名设备"
+    },
+    {
+      "name": "device_rename_placeholder",
+      "value": "输入设备名称"
+    },
+    {
+      "name": "device_unbind_title",
+      "value": "解绑此电脑？"
+    },
+    {
+      "name": "device_unbind_message",
+      "value": "解绑后需重新配对才能访问“%s”，本机保存的访问令牌会被删除。"
+    },
+    {
+      "name": "device_unbind_active_tasks",
+      "value": "该设备有 %s 个进行中的传输，解绑后将取消。"
+    },
+    {
+      "name": "device_offline_hint",
+      "value": "设备离线，请确认电脑已启动 Bridge 并处于同一网络"
+    },
+    {
+      "name": "device_load_failed",
+      "value": "读取设备列表失败"
+    },
+    {
+      "name": "device_loading",
+      "value": "正在读取设备…"
+    },
+    {
+      "name": "device_add_button",
+      "value": "添加设备"
+    },
+    {
+      "name": "device_manual_add_button",
+      "value": "手动输入配对码"
+    },
+    {
+      "name": "device_more_button",
+      "value": "更多"
+    },
+    {
+      "name": "device_rename_action",
+      "value": "重命名"
+    },
+    {
+      "name": "device_unbind_action",
+      "value": "解绑此电脑"
+    },
+    {
+      "name": "device_cancel_button",
+      "value": "取消"
+    },
+    {
+      "name": "device_save_button",
+      "value": "保存"
+    },
+    {
+      "name": "device_unbind_confirm",
+      "value": "解绑"
+    },
+    {
+      "name": "device_rename_empty",
+      "value": "名称不能为空"
+    },
+    {
+      "name": "device_rename_too_long",
+      "value": "最多 32 个字符"
+    },
+    {
+      "name": "device_renamed_toast",
+      "value": "已重命名"
+    },
+    {
+      "name": "device_unbound_toast",
+      "value": "已解绑"
+    },
+    {
+      "name": "device_select_title",
+      "value": "选择电脑"
+    },
+    {
+      "name": "device_select_subtitle",
+      "value": "选择要发送到的电脑"
+    },
+    {
+      "name": "device_shared_files_count",
+      "value": "待发送 %s 个文件"
+    },
+    {
+      "name": "device_more_title",
+      "value": "管理设备"
+    },
+    {
+      "name": "device_transfer_button",
+      "value": "传输"
+    },
+    {
+      "name": "device_upload_button",
+      "value": "上传"
+    },
+    {
+      "name": "device_download_button",
+      "value": "下载"
+    },
+    {
+      "name": "pairing_title",
+      "value": "添加设备"
+    },
+    {
+      "name": "pairing_mode_scan",
+      "value": "扫码配对"
+    },
+    {
+      "name": "pairing_mode_manual",
+      "value": "手动输入"
+    },
+    {
+      "name": "pairing_scan_hint",
+      "value": "对准电脑上 Bridge 控制台显示的配对二维码"
+    },
+    {
+      "name": "pairing_scan_button",
+      "value": "开始扫码"
+    },
+    {
+      "name": "pairing_scan_again",
+      "value": "重新扫码"
+    },
+    {
+      "name": "pairing_scanning",
+      "value": "正在打开扫码…"
+    },
+    {
+      "name": "pairing_scan_failed",
+      "value": "无法调用系统扫码，请改为手动输入"
+    },
+    {
+      "name": "pairing_camera_permission_title",
+      "value": "需要相机权限才能扫码"
+    },
+    {
+      "name": "pairing_camera_permission_desc",
+      "value": "请在系统设置中允许相机权限，或改为手动输入配对码。"
+    },
+    {
+      "name": "pairing_invalid_qr",
+      "value": "不是有效的配对二维码"
+    },
+    {
+      "name": "pairing_manual_entry",
+      "value": "改为手动输入"
+    },
+    {
+      "name": "pairing_address_label",
+      "value": "电脑地址"
+    },
+    {
+      "name": "pairing_address_placeholder",
+      "value": "例如 192.168.2.11"
+    },
+    {
+      "name": "pairing_port_label",
+      "value": "端口"
+    },
+    {
+      "name": "pairing_port_placeholder",
+      "value": "4098"
+    },
+    {
+      "name": "pairing_code_label",
+      "value": "6 位配对码"
+    },
+    {
+      "name": "pairing_code_placeholder",
+      "value": "请输入 6 位数字配对码"
+    },
+    {
+      "name": "pairing_code_hint",
+      "value": "在电脑 Bridge 控制台查看配对码"
+    },
+    {
+      "name": "pairing_connect_button",
+      "value": "连接"
+    },
+    {
+      "name": "pairing_connecting",
+      "value": "连接中…"
+    },
+    {
+      "name": "pairing_verifying",
+      "value": "正在配对…"
+    },
+    {
+      "name": "pairing_verifying_desc",
+      "value": "正在与 %s 建立安全连接并验证配对码…"
+    },
+    {
+      "name": "pairing_verifying_timeout",
+      "value": "配对最长等待 10 秒"
+    },
+    {
+      "name": "pairing_success_title",
+      "value": "配对成功"
+    },
+    {
+      "name": "pairing_success_desc",
+      "value": "已添加“%s”"
+    },
+    {
+      "name": "pairing_done",
+      "value": "完成"
+    },
+    {
+      "name": "pairing_cancel",
+      "value": "取消"
+    },
+    {
+      "name": "pairing_fingerprint_title",
+      "value": "确认电脑身份"
+    },
+    {
+      "name": "pairing_fingerprint_connecting",
+      "value": "即将连接"
+    },
+    {
+      "name": "pairing_fingerprint_label",
+      "value": "证书指纹（SHA-256）"
+    },
+    {
+      "name": "pairing_fingerprint_hint",
+      "value": "请与电脑 Bridge 控制台显示的指纹逐段核对，一致才可继续。"
+    },
+    {
+      "name": "pairing_fingerprint_confirm",
+      "value": "指纹一致，继续"
+    },
+    {
+      "name": "pairing_retry",
+      "value": "重试"
+    },
+    {
+      "name": "pairing_back_modify",
+      "value": "返回修改"
+    },
+    {
+      "name": "pairing_back",
+      "value": "返回"
+    },
+    {
+      "name": "pairing_error_inline_fix",
+      "value": "请修正上面标红的项"
+    },
+    {
+      "name": "pairing_error_code_format",
+      "value": "请输入 6 位数字配对码"
+    },
+    {
+      "name": "pairing_error_connection",
+      "value": "无法连接到电脑，请确认电脑已启动 Bridge、手机与电脑在同一 Wi-Fi，并放行防火墙端口。"
+    },
+    {
+      "name": "pairing_error_timeout",
+      "value": "连接超时，请检查电脑地址与网络后重试。"
+    },
+    {
+      "name": "pairing_error_fingerprint",
+      "value": "电脑身份校验失败（证书指纹不一致），已停止连接。"
+    },
+    {
+      "name": "pairing_error_code_invalid",
+      "value": "配对码错误，请核对电脑上的 6 位配对码。"
+    },
+    {
+      "name": "pairing_error_code_invalid_attempts",
+      "value": "配对码错误，请核对电脑上的 6 位配对码。还可尝试 %s 次"
+    },
+    {
+      "name": "pairing_error_code_expired",
+      "value": "配对码已过期，请在电脑上重新生成配对码。"
+    },
+    {
+      "name": "pairing_error_code_used",
+      "value": "该配对码已被使用，请在电脑上重新生成。"
+    },
+    {
+      "name": "pairing_error_not_active",
+      "value": "电脑上尚未开始配对，请在电脑端重新发起配对。"
+    },
+    {
+      "name": "pairing_error_too_many_attempts",
+      "value": "尝试次数过多，请在电脑上重新生成配对码。"
+    },
+    {
+      "name": "pairing_error_device_limit",
+      "value": "电脑可配对的设备数量已达上限，请先在电脑端解绑旧设备后重试。"
+    },
+    {
+      "name": "pairing_error_rejected",
+      "value": "电脑拒绝配对：%s"
+    },
+    {
+      "name": "pairing_error_rejected_generic",
+      "value": "电脑拒绝了本次配对请求"
+    },
+    {
+      "name": "pairing_error_protocol",
+      "value": "电脑上的 Bridge 版本与当前应用不兼容，请升级后重试。"
+    },
+    {
+      "name": "pairing_error_invalid_argument",
+      "value": "电脑地址或端口无效，请检查后重试。"
+    },
+    {
+      "name": "pairing_error_unknown",
+      "value": "配对失败，请稍后重试。"
+    },
+    {
+      "name": "transfer_center_title",
+      "value": "传输中心"
+    },
+    {
+      "name": "transfer_tab_active",
+      "value": "进行中"
+    },
+    {
+      "name": "transfer_tab_active_count",
+      "value": "进行中 %s"
+    },
+    {
+      "name": "transfer_tab_history_count",
+      "value": "历史 %s"
+    },
+    {
+      "name": "transfer_tab_history",
+      "value": "历史"
+    },
+    {
+      "name": "transfer_target_device",
+      "value": "目标设备：%s ▾"
+    },
+    {
+      "name": "transfer_select_device_title",
+      "value": "选择目标设备"
+    },
+    {
+      "name": "transfer_no_device",
+      "value": "尚未配对任何电脑"
+    },
+    {
+      "name": "transfer_no_device_desc",
+      "value": "请先添加并配对一台电脑后再传输文件。"
+    },
+    {
+      "name": "transfer_go_add_device",
+      "value": "添加设备"
+    },
+    {
+      "name": "transfer_upload",
+      "value": "上传"
+    },
+    {
+      "name": "transfer_download",
+      "value": "下载"
+    },
+    {
+      "name": "transfer_cancel",
+      "value": "取消"
+    },
+    {
+      "name": "transfer_retry",
+      "value": "重试"
+    },
+    {
+      "name": "transfer_remove",
+      "value": "移除"
+    },
+    {
+      "name": "transfer_remove_record",
+      "value": "移除记录"
+    },
+    {
+      "name": "transfer_save_to_files",
+      "value": "保存到文件管理"
+    },
+    {
+      "name": "transfer_share_export",
+      "value": "分享/导出"
+    },
+    {
+      "name": "transfer_verifying",
+      "value": "校验中"
+    },
+    {
+      "name": "transfer_verifying_hint",
+      "value": "正在校验 SHA-256"
+    },
+    {
+      "name": "transfer_checksum_ok",
+      "value": "校验一致"
+    },
+    {
+      "name": "transfer_completed_line",
+      "value": "%s · %s · 校验一致"
+    },
+    {
+      "name": "transfer_eta_unknown",
+      "value": "—"
+    },
+    {
+      "name": "transfer_eta_almost",
+      "value": "即将完成"
+    },
+    {
+      "name": "transfer_eta_seconds",
+      "value": "剩 %s 秒"
+    },
+    {
+      "name": "transfer_eta_hours",
+      "value": "约 %s 小时 %s 分"
+    },
+    {
+      "name": "transfer_progress_line",
+      "value": "%s / %s"
+    },
+    {
+      "name": "transfer_speed_unit",
+      "value": "%s/s"
+    },
+    {
+      "name": "transfer_transferred_partial",
+      "value": "已传 %s"
+    },
+    {
+      "name": "transfer_empty_active_title",
+      "value": "没有进行中的传输"
+    },
+    {
+      "name": "transfer_empty_active_desc",
+      "value": "点击右上角“上传”选择文件发送到电脑。"
+    },
+    {
+      "name": "transfer_empty_history_title",
+      "value": "暂无历史记录"
+    },
+    {
+      "name": "transfer_empty_history_desc",
+      "value": "完成的传输记录会显示在这里。"
+    },
+    {
+      "name": "transfer_upload_picker_busy",
+      "value": "正在准备文件…"
+    },
+    {
+      "name": "transfer_status_queued",
+      "value": "等待中"
+    },
+    {
+      "name": "transfer_status_preparing",
+      "value": "准备中"
+    },
+    {
+      "name": "transfer_status_uploading",
+      "value": "上传中"
+    },
+    {
+      "name": "transfer_status_downloading",
+      "value": "下载中"
+    },
+    {
+      "name": "transfer_status_verifying",
+      "value": "校验中"
+    },
+    {
+      "name": "transfer_status_upload_completed",
+      "value": "上传完成"
+    },
+    {
+      "name": "transfer_status_download_completed",
+      "value": "下载完成"
+    },
+    {
+      "name": "transfer_status_upload_failed",
+      "value": "上传失败"
+    },
+    {
+      "name": "transfer_status_download_failed",
+      "value": "下载失败"
+    },
+    {
+      "name": "transfer_status_canceled",
+      "value": "已取消"
+    },
+    {
+      "name": "transfer_conflict_title",
+      "value": "目标位置已存在同名文件"
+    },
+    {
+      "name": "transfer_conflict_existing",
+      "value": "已存在：%s · %s"
+    },
+    {
+      "name": "transfer_conflict_new",
+      "value": "新文件：%s · 刚刚"
+    },
+    {
+      "name": "transfer_conflict_target",
+      "value": "目标：%s"
+    },
+    {
+      "name": "transfer_conflict_keep_both",
+      "value": "保留双方（新文件另存为 %s）"
+    },
+    {
+      "name": "transfer_conflict_keep_both_generic",
+      "value": "保留双方（新文件自动改名）"
+    },
+    {
+      "name": "transfer_conflict_overwrite",
+      "value": "覆盖现有文件"
+    },
+    {
+      "name": "transfer_conflict_skip",
+      "value": "跳过此文件"
+    },
+    {
+      "name": "transfer_conflict_cancel_batch",
+      "value": "取消本次传输"
+    },
+    {
+      "name": "transfer_conflict_apply_all",
+      "value": "本次其余冲突都这样处理"
+    },
+    {
+      "name": "transfer_error_network",
+      "value": "网络中断，可重试续传"
+    },
+    {
+      "name": "transfer_error_timeout",
+      "value": "连接超时，可重试续传"
+    },
+    {
+      "name": "transfer_error_unauthorized",
+      "value": "访问令牌已失效，请重新配对这台电脑"
+    },
+    {
+      "name": "transfer_error_forbidden",
+      "value": "没有权限访问目标位置，请检查 Bridge 允许目录设置"
+    },
+    {
+      "name": "transfer_error_not_found",
+      "value": "目标位置不存在，请检查目录后重试"
+    },
+    {
+      "name": "transfer_error_storage",
+      "value": "存储空间不足，请清理后重试"
+    },
+    {
+      "name": "transfer_error_checksum",
+      "value": "文件校验失败（SHA-256 不一致），可重试"
+    },
+    {
+      "name": "transfer_error_local_read",
+      "value": "无法读取文件，可能已被移动或删除"
+    },
+    {
+      "name": "transfer_error_server",
+      "value": "电脑端处理失败，请稍后重试"
+    },
+    {
+      "name": "transfer_error_protocol",
+      "value": "电脑返回了无法识别的内容，请确认 Bridge 版本"
+    },
+    {
+      "name": "transfer_error_restart",
+      "value": "应用重启，传输已中断，可点击重试"
+    },
+    {
+      "name": "transfer_error_skipped",
+      "value": "已跳过同名文件"
+    },
+    {
+      "name": "transfer_upload_prepare_failed",
+      "value": "无法读取选中的文件"
+    },
+    {
+      "name": "device_transfer_with_count",
+      "value": "传输 %s"
+    },
+    {
+      "name": "share_no_files",
+      "value": "没有可发送的文件"
+    },
+    {
+      "name": "remote_pick_title",
+      "value": "选择电脑文件"
+    },
+    {
+      "name": "remote_pick_empty",
+      "value": "这个文件夹是空的"
+    },
+    {
+      "name": "remote_pick_root_hint",
+      "value": "仅可访问电脑 Bridge 允许的目录"
+    },
+    {
+      "name": "remote_pick_download_count",
+      "value": "下载(%s)"
+    },
+    {
+      "name": "remote_pick_loading",
+      "value": "正在读取目录…"
+    },
+    {
+      "name": "remote_pick_loading_more",
+      "value": "正在加载更多…"
+    },
+    {
+      "name": "remote_pick_roots_title",
+      "value": "选择目录"
+    },
+    {
+      "name": "remote_pick_offline",
+      "value": "电脑当前离线，请确认 Bridge 正在运行"
+    },
+    {
+      "name": "remote_pick_device_missing",
+      "value": "未找到所选设备或访问令牌，请重新配对"
+    },
+    {
+      "name": "transfer_upload_source_title",
+      "value": "选择文件来源"
+    },
+    {
+      "name": "transfer_source_files",
+      "value": "文件"
+    },
+    {
+      "name": "transfer_source_photos",
+      "value": "照片或视频"
+    },
+    {
+      "name": "transfer_saved_toast",
+      "value": "已保存"
+    },
+    {
+      "name": "transfer_save_failed_toast",
+      "value": "保存失败，已保留在应用内"
+    },
+    {
+      "name": "transfer_share_export_failed",
+      "value": "无法打开系统分享"
+    },
+    {
+      "name": "about_title",
+      "value": "关于"
+    },
+    {
+      "name": "about_entry_title",
+      "value": "关于 OpenCode Harmony"
+    },
+    {
+      "name": "about_version_format",
+      "value": "版本 %s (%s)"
+    },
+    {
+      "name": "about_subtitle",
+      "value": "OpenCode 客户端 · 跨端终端与文件协作"
+    },
+    {
+      "name": "about_intro_title",
+      "value": "应用介绍"
+    },
+    {
+      "name": "about_intro_body",
+      "value": "OpenCode Harmony 是面向 HarmonyOS 的 OpenCode 客户端，可在手机上管理项目、会话与对话，并通过电脑上的 Bridge 实现手机与电脑之间的文件互传；后续版本将提供终端与文件浏览。"
+    },
+    {
+      "name": "about_developer_title",
+      "value": "开发者"
+    },
+    {
+      "name": "about_developer_name",
+      "value": "Lobing"
+    },
+    {
+      "name": "about_github_profile",
+      "value": "GitHub ↗"
+    },
+    {
+      "name": "about_repo_title",
+      "value": "GitHub 仓库"
+    },
+    {
+      "name": "about_repo_name",
+      "value": "Lobing11/opencode-harmony"
+    },
+    {
+      "name": "about_check_update_title",
+      "value": "检查更新"
+    },
+    {
+      "name": "about_current_version",
+      "value": "当前版本 %s (%s)"
+    },
+    {
+      "name": "about_privacy_title",
+      "value": "隐私说明"
+    },
+    {
+      "name": "about_privacy_body",
+      "value": "凭据与设备令牌仅保存在本机安全存储中；不上传文件内容；检查更新仅访问 GitHub 公开接口，不携带任何账号或设备令牌。"
+    },
+    {
+      "name": "about_link_copy_failed",
+      "value": "链接已复制，请在浏览器中打开"
+    },
+    {
+      "name": "about_link_copied_failed",
+      "value": "复制链接失败"
+    },
+    {
+      "name": "about_footer",
+      "value": "OpenCode Harmony · 开源"
+    },
+    {
+      "name": "update_check_button",
+      "value": "检查更新"
+    },
+    {
+      "name": "update_recheck_button",
+      "value": "重新检查"
+    },
+    {
+      "name": "update_checking",
+      "value": "正在检查更新…"
+    },
+    {
+      "name": "update_up_to_date",
+      "value": "✓ 已是最新版本"
+    },
+    {
+      "name": "update_available_title",
+      "value": "有新版本 %s"
+    },
+    {
+      "name": "update_published_at",
+      "value": "发布时间：%s"
+    },
+    {
+      "name": "update_notes_empty",
+      "value": "本次发布未提供说明"
+    },
+    {
+      "name": "update_open_release",
+      "value": "前往 Release 页面"
+    },
+    {
+      "name": "update_open_release_fallback",
+      "value": "在浏览器打开 Release 页面"
+    },
+    {
+      "name": "update_last_checked",
+      "value": "上次检查：%s"
+    },
+    {
+      "name": "update_previous_up_to_date",
+      "value": "上次检查结果：已是最新版本 · %s"
+    },
+    {
+      "name": "update_previous_available",
+      "value": "上次检查结果：有新版本 %s · %s"
+    },
+    {
+      "name": "update_error_title",
+      "value": "检查更新失败"
+    },
+    {
+      "name": "update_error_network",
+      "value": "当前无法连接网络，请检查网络后重试。"
+    },
+    {
+      "name": "update_error_timeout",
+      "value": "检查更新超时，请稍后重试。"
+    },
+    {
+      "name": "update_error_rate_limited",
+      "value": "请求过于频繁，请稍后再试，或直接在浏览器打开 Release 页面查看。"
+    },
+    {
+      "name": "update_error_server",
+      "value": "GitHub 暂时不可用，请稍后重试。"
+    },
+    {
+      "name": "update_error_not_found",
+      "value": "暂无发布版本信息，可在浏览器打开 Release 页面查看。"
+    },
+    {
+      "name": "update_error_invalid_response",
+      "value": "更新信息格式异常，请在浏览器打开 Release 页面查看。"
+    },
+    {
+      "name": "update_error_unknown",
+      "value": "检查更新失败，请稍后重试。"
     }
   ]
 }

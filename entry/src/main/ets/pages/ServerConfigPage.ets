@@ -489,6 +489,28 @@ export struct ServerConfigPage {
                 this.pathStack.pop();
               })
           }
+
+          Row({ space: 10 }) {
+            Text($r('app.string.about_entry_title'))
+              .fontSize(15)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.text_primary'))
+              .layoutWeight(1)
+            Text('›')
+              .fontSize(18)
+              .fontColor($r('app.color.text_tertiary'))
+          }
+          .width('100%')
+          .height(52)
+          .padding({ left: 16, right: 16 })
+          .borderRadius(14)
+          .backgroundColor($r('app.color.input_background'))
+          .border({ width: 1, color: $r('app.color.border_default') })
+          .alignItems(VerticalAlign.Center)
+          .onClick(() => {
+            const params: Record<string, Object> = {};
+            this.pathStack.pushPathByName('AboutPage', params);
+          })
         }
         .width('100%')
         .padding({ left: 20, right: 20, top: 20, bottom: 24 })

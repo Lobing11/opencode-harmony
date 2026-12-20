@@ -10,6 +10,10 @@ import sseParserTest from './SseParser.test';
 import serverEventTest from './ServerEvent.test';
 import chatServiceTest from './ChatService.test';
 import reconnectBackoffTest from './ReconnectBackoff.test';
+import fileImportTest from './FileImport.test';
+import deviceTest from './Device.test';
+import transferTest from './Transfer.test';
+import updateTest from './Update.test';
 
 export default function testsuite() {
   localUnitTest();
@@ -24,4 +28,8 @@ export default function testsuite() {
   serverEventTest();
   chatServiceTest();
   reconnectBackoffTest();
+  fileImportTest();
+  deviceTest();
+  transferTest();
+  updateTest();
 }
