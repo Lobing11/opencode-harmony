@@ -36,20 +36,28 @@ export class HealthCheckResult {
   readonly version: string;
   readonly errorKind: OpenCodeErrorKind;
   readonly statusCode: number;
+  readonly serverMessage: string;
 
-  private constructor(isConnected: boolean, version: string, errorKind: OpenCodeErrorKind, statusCode: number) {
+  private constructor(
+    isConnected: boolean,
+    version: string,
+    errorKind: OpenCodeErrorKind,
+    statusCode: number,
+    serverMessage: string
+  ) {
     this.isConnected = isConnected;
     this.version = version;
     this.errorKind = errorKind;
     this.statusCode = statusCode;
+    this.serverMessage = serverMessage;
   }
 
   static connected(version: string): HealthCheckResult {
-    return new HealthCheckResult(true, version, OpenCodeErrorKind.Unknown, 200);
+    return new HealthCheckResult(true, version, OpenCodeErrorKind.Unknown, 200, '');
   }
 
-  static failed(kind: OpenCodeErrorKind, statusCode: number): HealthCheckResult {
-    return new HealthCheckResult(false, '', kind, statusCode);
+  static failed(kind: OpenCodeErrorKind, statusCode: number, serverMessage: string = ''): HealthCheckResult {
+    return new HealthCheckResult(false, '', kind, statusCode, serverMessage);
   }
 }
 
@@ -83,7 +91,7 @@ export class HealthCheckService {
       return HealthCheckResult.connected(version.trim());
     } catch (error) {
       if (error instanceof OpenCodeError) {
-        return HealthCheckResult.failed(error.kind, error.statusCode);
+        return HealthCheckResult.failed(error.kind, error.statusCode, error.serverMessage);
       }
       return HealthCheckResult.failed(OpenCodeErrorKind.Unknown, 0);
     }

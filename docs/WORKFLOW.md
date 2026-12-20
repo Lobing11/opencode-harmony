@@ -26,7 +26,7 @@
 | **M2** | Linux Server 兼容 | 在 Ubuntu / Kylin 上复跑同一套联调 | 不改客户端代码即可连两类服务端 | ✅ 已完成 |
 | **M3** | 项目与会话管理 | 项目列表、会话列表、新建会话、状态管理 | 新建会话后重启 App 仍在列表中 | ✅ 已完成 |
 | **M4** | AI 聊天与实时通信 | SSE 客户端、消息发送、流式渲染、Markdown | 完整进行一次对话并逐字看到回复 | ✅ 已完成 |
-| **M5** | 安全、体验与发布 | 断线重连、错误处理、UI 打磨、真机回归 | 形成可稳定使用的 v1.0.0 | 🔄 进行中（SSE 自动重连已完成，其余待做） |
+| **M5** | 安全、体验与发布 | 断线重连、错误处理、UI 打磨、真机回归 | 形成可稳定使用的 v1.0.0 | 🔄 进行中（自动重连、错误分类、UI 打磨已完成；codelinter、回归与发布待做） |
 
 阶段推进有两条硬规则：
 
@@ -88,7 +88,8 @@
 ### M5 安全、体验与发布
 
 - [x] SSE 断线自动重连（指数退避 1s→2s→4s→8s→16s→30s 封顶，连接收到数据后重置；400/401/403/404/Config 不重连，重连成功回读消息）
-- [ ] 超时、错误分类提示细化
+- [x] 错误分类与提示细化（403/409/429/502-504 独立分类；解析并展示服务端 `{_tag,message}` 错误体；统一错误卡片/详情/重试；配置页、列表页、聊天页同步）
+- [x] UI 打磨（中性色设计令牌与浅/深色配色、统一 8pt 间距与圆角梯度、各页面卡片/按钮/输入/状态提示重构、Markdown 样式同步、真机截图检查）
 - [ ] `codelinter` 清零
 - [ ] Nova 真机完整回归（冷启动、切换网络、锁屏恢复、杀进程）
 - [ ] 更新 README / CHANGELOG，打 `v1.0.0`
@@ -216,7 +217,7 @@ chore(release): 0.1.0 → 0.2.0
 powershell -ExecutionPolicy Bypass -File scripts\test.ps1
 ```
 
-结果文件 `entry\.test\default\intermediates\test\coverage_data\test_result.txt`，末行形如 `Tests run: 115, Failure: 0, Error: 0, Pass: 115, Ignore: 0`。**看这一行，不看 BUILD SUCCESSFUL** —— 编译通过但用例报错时，hvigor 依然是成功的。
+结果文件 `entry\.test\default\intermediates\test\coverage_data\test_result.txt`，末行形如 `Tests run: 124, Failure: 0, Error: 0, Pass: 124, Ignore: 0`。**看这一行，不看 BUILD SUCCESSFUL** —— 编译通过但用例报错时，hvigor 依然是成功的。
 
 ## 9. 服务端联调 SOP
 

@@ -1,19 +1,30 @@
 /**
- * Error model for the OpenCode transport layer.
+ * Error model for the OpenCode transport layer (M5 refined).
  *
  * Every failure is classified so the UI can say something useful instead of
  * "request failed". Classification is a pure function, which keeps it testable
  * without a device:
- *   - HTTP status        -> Unauthorized / InvalidRequest / NotFound / Server
+ *   - HTTP status        -> Unauthorized / Forbidden / InvalidRequest / NotFound /
+ *                           Conflict / RateLimited / ServerUnavailable / Server
  *   - BusinessError code -> Timeout / Connection / Config / Protocol
+ * When the server returns an OpenCode error envelope ({_tag, message}), the
+ * message is preserved in serverMessage for display (never credentials).
  */
 export enum OpenCodeErrorKind {
   /** 401: wrong password (or the server is not the one the user thinks). */
   Unauthorized = 'unauthorized',
+  /** 403: the server recognized the caller but denied the action. */
+  Forbidden = 'forbidden',
   /** 400: the server rejected the request as invalid (InvalidRequestError). */
   InvalidRequest = 'invalidRequest',
-  /** 404: route does not exist on this server version. */
+  /** 404: route, session or project does not exist on this server. */
   NotFound = 'notFound',
+  /** 409: conflict (duplicate id / state conflict). */
+  Conflict = 'conflict',
+  /** 429: rate limited. */
+  RateLimited = 'rateLimited',
+  /** 502/503/504: upstream or server temporarily unavailable. */
+  ServerUnavailable = 'unavailable',
   /** Other 4xx/5xx responses. */
   Server = 'server',
   /** Read or connect timeout. */
@@ -31,12 +42,24 @@ export enum OpenCodeErrorKind {
 export class OpenCodeError extends Error {
   readonly kind: OpenCodeErrorKind;
   readonly statusCode: number;
+  /** `_tag` from an OpenCode error envelope ({_tag, message}), or ''. */
+  readonly serverTag: string;
+  /** `message` from an OpenCode error envelope, or ''. */
+  readonly serverMessage: string;
 
-  constructor(kind: OpenCodeErrorKind, message: string, statusCode: number = 0) {
+  constructor(
+    kind: OpenCodeErrorKind,
+    message: string,
+    statusCode: number = 0,
+    serverTag: string = '',
+    serverMessage: string = ''
+  ) {
     super(message);
     this.name = 'OpenCodeError';
     this.kind = kind;
     this.statusCode = statusCode;
+    this.serverTag = serverTag;
+    this.serverMessage = serverMessage;
   }
 }
 
@@ -47,8 +70,20 @@ export function kindForStatus(status: number): OpenCodeErrorKind {
   if (status === 401) {
     return OpenCodeErrorKind.Unauthorized;
   }
+  if (status === 403) {
+    return OpenCodeErrorKind.Forbidden;
+  }
   if (status === 404) {
     return OpenCodeErrorKind.NotFound;
+  }
+  if (status === 409) {
+    return OpenCodeErrorKind.Conflict;
+  }
+  if (status === 429) {
+    return OpenCodeErrorKind.RateLimited;
+  }
+  if (status === 502 || status === 503 || status === 504) {
+    return OpenCodeErrorKind.ServerUnavailable;
   }
   if (status >= 400) {
     return OpenCodeErrorKind.Server;
@@ -88,4 +123,49 @@ export function kindForHttpCode(code: number): OpenCodeErrorKind {
     return OpenCodeErrorKind.Protocol;
   }
   return OpenCodeErrorKind.Unknown;
+}
+
+interface ServerErrorEnvelope {
+  _tag?: string;
+  message?: string;
+}
+
+export interface ServerErrorDetail {
+  tag: string;
+  message: string;
+}
+
+/**
+ * Extracts {_tag, message} from a non-2xx OpenCode response body.
+ * Non-string / empty / non-JSON bodies and non-string fields yield empty strings.
+ */
+export function parseServerErrorBody(result: string | Object | ArrayBuffer): ServerErrorDetail {
+  const empty: ServerErrorDetail = { tag: '', message: '' };
+  if (typeof result !== 'string' || result.length === 0) {
+    return empty;
+  }
+  let parsed: ServerErrorEnvelope;
+  try {
+    parsed = JSON.parse(result) as ServerErrorEnvelope;
+  } catch (error) {
+    return empty;
+  }
+  if (parsed === null || parsed === undefined) {
+    return empty;
+  }
+  const tag: string = typeof parsed._tag === 'string' ? parsed._tag : '';
+  const rawMessage: string = typeof parsed.message === 'string' ? parsed.message.trim() : '';
+  return { tag: tag, message: rawMessage };
+}
+
+/** Display-safe server error detail (truncated); '' when unavailable. */
+export function serverDetailOf(error: Object): string {
+  if (!(error instanceof OpenCodeError)) {
+    return '';
+  }
+  const message: string = error.serverMessage.trim();
+  if (message.length === 0) {
+    return '';
+  }
+  return message.length > 200 ? message.substring(0, 200) + '…' : message;
 }

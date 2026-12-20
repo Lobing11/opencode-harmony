@@ -19,6 +19,14 @@ export function errorMessageFor(kind: OpenCodeErrorKind, statusCode: number): Re
       return $r('app.string.status_not_found');
     case OpenCodeErrorKind.InvalidRequest:
       return $r('app.string.status_invalid_request');
+    case OpenCodeErrorKind.Forbidden:
+      return $r('app.string.status_forbidden');
+    case OpenCodeErrorKind.Conflict:
+      return $r('app.string.status_conflict');
+    case OpenCodeErrorKind.RateLimited:
+      return $r('app.string.status_rate_limited');
+    case OpenCodeErrorKind.ServerUnavailable:
+      return $r('app.string.status_server_unavailable', `${statusCode}`);
     case OpenCodeErrorKind.Server:
       return $r('app.string.status_server_error', `${statusCode}`);
     case OpenCodeErrorKind.Protocol:

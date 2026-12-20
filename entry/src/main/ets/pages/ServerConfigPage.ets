@@ -23,11 +23,15 @@ enum PageStatus {
   Checking = 'checking',
   Connected = 'connected',
   AuthFailed = 'authFailed',
+  Forbidden = 'forbidden',
   ConnectionFailed = 'connectionFailed',
   Timeout = 'timeout',
   ConfigError = 'configError',
   NotFound = 'notFound',
   InvalidRequest = 'invalidRequest',
+  Conflict = 'conflict',
+  RateLimited = 'rateLimited',
+  ServerUnavailable = 'serverUnavailable',
   ServerError = 'serverError',
   ProtocolError = 'protocolError',
   UnknownError = 'unknownError'
@@ -37,6 +41,8 @@ function statusForErrorKind(kind: OpenCodeErrorKind): PageStatus {
   switch (kind) {
     case OpenCodeErrorKind.Unauthorized:
       return PageStatus.AuthFailed;
+    case OpenCodeErrorKind.Forbidden:
+      return PageStatus.Forbidden;
     case OpenCodeErrorKind.Connection:
       return PageStatus.ConnectionFailed;
     case OpenCodeErrorKind.Timeout:
@@ -47,6 +53,12 @@ function statusForErrorKind(kind: OpenCodeErrorKind): PageStatus {
       return PageStatus.NotFound;
     case OpenCodeErrorKind.InvalidRequest:
       return PageStatus.InvalidRequest;
+    case OpenCodeErrorKind.Conflict:
+      return PageStatus.Conflict;
+    case OpenCodeErrorKind.RateLimited:
+      return PageStatus.RateLimited;
+    case OpenCodeErrorKind.ServerUnavailable:
+      return PageStatus.ServerUnavailable;
     case OpenCodeErrorKind.Server:
       return PageStatus.ServerError;
     case OpenCodeErrorKind.Protocol:
@@ -54,6 +66,14 @@ function statusForErrorKind(kind: OpenCodeErrorKind): PageStatus {
     default:
       return PageStatus.UnknownError;
   }
+}
+
+function shortDetail(message: string): string {
+  const trimmed: string = message.trim();
+  if (trimmed.length === 0) {
+    return '';
+  }
+  return trimmed.length > 200 ? trimmed.substring(0, 200) + '…' : trimmed;
 }
 
 @ComponentV2
@@ -67,13 +87,18 @@ export struct ServerConfigPage {
   @Local status: PageStatus = PageStatus.None;
   @Local connectedVersion: string = '';
   @Local errorStatusCode: number = 0;
+  @Local errorDetail: string = '';
   private configStore: ServerConfigStore | undefined = undefined;
   private pathStack: NavPathStack = new NavPathStack();
 
   aboutToAppear(): void {
-    const context: common.UIAbilityContext = getContext(this) as common.UIAbilityContext;
-    this.configStore = new ServerConfigStore(new ServerPreferences(context), new CredentialStore());
-    this.restoreSavedConfig();
+    const context: common.Context | undefined = this.getUIContext().getHostContext();
+    if (context !== undefined) {
+      this.configStore = new ServerConfigStore(new ServerPreferences(context), new CredentialStore());
+      this.restoreSavedConfig();
+    } else {
+      this.status = PageStatus.LoadFailed;
+    }
   }
 
   private async restoreSavedConfig(): Promise<void> {
@@ -110,12 +135,14 @@ export struct ServerConfigPage {
     this.isPasswordTouched = true;
     if (!this.isConfigValid()) {
       this.status = PageStatus.Invalid;
+      this.errorDetail = '';
       return;
     }
     const address: string = this.addressText.trim();
     const port: number = Number.parseInt(this.portText.trim(), 10);
     const password: string = this.passwordText;
     this.status = PageStatus.Saving;
+    this.errorDetail = '';
     try {
       await store.save(address, port, password);
     } catch (error) {
@@ -127,17 +154,21 @@ export struct ServerConfigPage {
 
   private async runHealthCheck(address: string, port: number, password: string): Promise<void> {
     this.status = PageStatus.Checking;
+    this.errorDetail = '';
     try {
       const service: HealthCheckService = HealthCheckService.forServer(address, port, password);
       const result: HealthCheckResult = await service.check();
       if (result.isConnected) {
         this.connectedVersion = result.version;
+        this.errorDetail = '';
         this.status = PageStatus.Connected;
       } else {
         this.errorStatusCode = result.statusCode;
+        this.errorDetail = shortDetail(result.serverMessage);
         this.status = statusForErrorKind(result.errorKind);
       }
     } catch (error) {
+      this.errorDetail = '';
       this.status = PageStatus.UnknownError;
     }
   }
@@ -174,6 +205,11 @@ export struct ServerConfigPage {
     return this.addressIssue() === AddressIssue.None &&
       this.portIssue() === PortIssue.None &&
       this.passwordIssue() === PasswordIssue.None;
+  }
+
+  private clearStatusOnEdit(): void {
+    this.status = PageStatus.None;
+    this.errorDetail = '';
   }
 
   private addressErrorText(): Resource {
@@ -218,6 +254,8 @@ export struct ServerConfigPage {
         return $r('app.string.status_connected', this.connectedVersion);
       case PageStatus.AuthFailed:
         return $r('app.string.status_auth_failed');
+      case PageStatus.Forbidden:
+        return $r('app.string.status_forbidden');
       case PageStatus.ConnectionFailed:
         return $r('app.string.status_connection_failed');
       case PageStatus.Timeout:
@@ -228,6 +266,12 @@ export struct ServerConfigPage {
         return $r('app.string.status_not_found');
       case PageStatus.InvalidRequest:
         return $r('app.string.status_invalid_request');
+      case PageStatus.Conflict:
+        return $r('app.string.status_conflict');
+      case PageStatus.RateLimited:
+        return $r('app.string.status_rate_limited');
+      case PageStatus.ServerUnavailable:
+        return $r('app.string.status_server_unavailable', `${this.errorStatusCode}`);
       case PageStatus.ServerError:
         return $r('app.string.status_server_error', `${this.errorStatusCode}`);
       case PageStatus.ProtocolError:
@@ -247,149 +291,215 @@ export struct ServerConfigPage {
     return $r('app.color.error_text');
   }
 
+  private statusBackground(): Resource {
+    if (this.status === PageStatus.Connected) {
+      return $r('app.color.success_background');
+    }
+    if (this.isBusy()) {
+      return $r('app.color.surface_muted');
+    }
+    return $r('app.color.error_background');
+  }
+
   build() {
     NavDestination() {
-    Scroll() {
-      Column({ space: 20 }) {
-        Column({ space: 6 }) {
-          Text($r('app.string.server_config_title'))
-            .fontSize(24)
-            .fontWeight(FontWeight.Bold)
-            .fontColor($r('app.color.text_primary'))
-            .width('100%')
-          Text($r('app.string.server_config_subtitle'))
-            .fontSize(14)
-            .lineHeight(20)
-            .fontColor($r('app.color.text_secondary'))
-            .width('100%')
-        }
-        .width('100%')
-        .alignItems(HorizontalAlign.Start)
-
-        Column({ space: 16 }) {
+      Scroll() {
+        Column({ space: 20 }) {
           Column({ space: 6 }) {
-            Text($r('app.string.address_label'))
-              .fontSize(14)
-              .fontWeight(FontWeight.Medium)
+            Text($r('app.string.server_config_title'))
+              .fontSize(26)
+              .fontWeight(FontWeight.Bold)
               .fontColor($r('app.color.text_primary'))
               .width('100%')
-            TextInput({ placeholder: $r('app.string.address_placeholder'), text: this.addressText })
+            Text($r('app.string.server_config_subtitle'))
+              .fontSize(14)
+              .lineHeight(22)
+              .fontColor($r('app.color.text_secondary'))
               .width('100%')
-              .height(44)
-              .backgroundColor($r('app.color.input_background'))
-              .borderRadius(8)
-              .onChange((value: string) => {
-                this.addressText = value;
-                this.isAddressTouched = true;
-                this.status = PageStatus.None;
-              })
-            if (this.shouldShowAddressError()) {
-              Text(this.addressErrorText())
-                .fontSize(12)
-                .fontColor($r('app.color.error_text'))
-                .width('100%')
-            }
           }
           .width('100%')
           .alignItems(HorizontalAlign.Start)
 
-          Column({ space: 6 }) {
-            Text($r('app.string.port_label'))
-              .fontSize(14)
-              .fontWeight(FontWeight.Medium)
-              .fontColor($r('app.color.text_primary'))
-              .width('100%')
-            TextInput({ placeholder: $r('app.string.port_placeholder'), text: this.portText })
-              .type(InputType.Number)
-              .width('100%')
-              .height(44)
-              .backgroundColor($r('app.color.input_background'))
-              .borderRadius(8)
-              .onChange((value: string) => {
-                this.portText = value;
-                this.isPortTouched = true;
-                this.status = PageStatus.None;
-              })
-            if (this.shouldShowPortError()) {
-              Text(this.portErrorText())
-                .fontSize(12)
-                .fontColor($r('app.color.error_text'))
+          Column({ space: 16 }) {
+            Column({ space: 8 }) {
+              Text($r('app.string.address_label'))
+                .fontSize(13)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.text_secondary'))
                 .width('100%')
+              TextInput({ placeholder: $r('app.string.address_placeholder'), text: this.addressText })
+                .width('100%')
+                .height(48)
+                .fontSize(15)
+                .fontColor($r('app.color.text_primary'))
+                .placeholderColor($r('app.color.text_tertiary'))
+                .backgroundColor($r('app.color.surface_muted'))
+                .borderRadius(12)
+                .border({ width: 1, color: $r('app.color.border_default') })
+                .onChange((value: string) => {
+                  this.addressText = value;
+                  this.isAddressTouched = true;
+                  this.clearStatusOnEdit();
+                })
+              if (this.shouldShowAddressError()) {
+                Text(this.addressErrorText())
+                  .fontSize(12)
+                  .fontColor($r('app.color.error_text'))
+                  .width('100%')
+              }
             }
+            .width('100%')
+            .alignItems(HorizontalAlign.Start)
+
+            Column({ space: 8 }) {
+              Text($r('app.string.port_label'))
+                .fontSize(13)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.text_secondary'))
+                .width('100%')
+              TextInput({ placeholder: $r('app.string.port_placeholder'), text: this.portText })
+                .type(InputType.Number)
+                .width('100%')
+                .height(48)
+                .fontSize(15)
+                .fontColor($r('app.color.text_primary'))
+                .placeholderColor($r('app.color.text_tertiary'))
+                .backgroundColor($r('app.color.surface_muted'))
+                .borderRadius(12)
+                .border({ width: 1, color: $r('app.color.border_default') })
+                .onChange((value: string) => {
+                  this.portText = value;
+                  this.isPortTouched = true;
+                  this.clearStatusOnEdit();
+                })
+              if (this.shouldShowPortError()) {
+                Text(this.portErrorText())
+                  .fontSize(12)
+                  .fontColor($r('app.color.error_text'))
+                  .width('100%')
+              }
+            }
+            .width('100%')
+            .alignItems(HorizontalAlign.Start)
+
+            Column({ space: 8 }) {
+              Text($r('app.string.password_label'))
+                .fontSize(13)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.text_secondary'))
+                .width('100%')
+              TextInput({ placeholder: $r('app.string.password_placeholder'), text: this.passwordText })
+                .type(InputType.Password)
+                .showPasswordIcon(true)
+                .width('100%')
+                .height(48)
+                .fontSize(15)
+                .fontColor($r('app.color.text_primary'))
+                .placeholderColor($r('app.color.text_tertiary'))
+                .backgroundColor($r('app.color.surface_muted'))
+                .borderRadius(12)
+                .border({ width: 1, color: $r('app.color.border_default') })
+                .onChange((value: string) => {
+                  this.passwordText = value;
+                  this.isPasswordTouched = true;
+                  this.clearStatusOnEdit();
+                })
+              if (this.shouldShowPasswordError()) {
+                Text($r('app.string.error_password_empty'))
+                  .fontSize(12)
+                  .fontColor($r('app.color.error_text'))
+                  .width('100%')
+              }
+            }
+            .width('100%')
+            .alignItems(HorizontalAlign.Start)
           }
           .width('100%')
-          .alignItems(HorizontalAlign.Start)
+          .padding(16)
+          .borderRadius(16)
+          .backgroundColor($r('app.color.input_background'))
+          .border({ width: 1, color: $r('app.color.border_default') })
 
-          Column({ space: 6 }) {
-            Text($r('app.string.password_label'))
-              .fontSize(14)
-              .fontWeight(FontWeight.Medium)
-              .fontColor($r('app.color.text_primary'))
-              .width('100%')
-            TextInput({ placeholder: $r('app.string.password_placeholder'), text: this.passwordText })
-              .type(InputType.Password)
-              .showPasswordIcon(true)
-              .width('100%')
-              .height(44)
-              .backgroundColor($r('app.color.input_background'))
-              .borderRadius(8)
-              .onChange((value: string) => {
-                this.passwordText = value;
-                this.isPasswordTouched = true;
-                this.status = PageStatus.None;
-              })
-            if (this.shouldShowPasswordError()) {
-              Text($r('app.string.error_password_empty'))
-                .fontSize(12)
-                .fontColor($r('app.color.error_text'))
-                .width('100%')
-            }
-          }
-          .width('100%')
-          .alignItems(HorizontalAlign.Start)
-        }
-        .width('100%')
-
-        Button($r('app.string.connect_button'))
-          .width('100%')
-          .height(44)
-          .fontSize(16)
-          .enabled(!this.isBusy())
-          .onClick(() => {
-            this.connect();
-          })
-
-        if (this.status !== PageStatus.None) {
-          Text(this.statusText())
-            .fontSize(14)
-            .lineHeight(20)
-            .fontColor(this.statusColor())
+          Button($r('app.string.connect_button'))
+            .type(ButtonType.Normal)
             .width('100%')
-            .textAlign(TextAlign.Center)
-        }
-
-        if (this.status === PageStatus.Connected) {
-          Button($r('app.string.config_projects_button'))
-            .width('100%')
-            .height(44)
-            .fontSize(16)
-            .fontColor($r('app.color.accent'))
-            .backgroundColor($r('app.color.selected_background'))
+            .height(48)
+            .fontSize(15)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.on_accent_text'))
+            .backgroundColor($r('app.color.accent'))
+            .borderRadius(12)
+            .enabled(!this.isBusy())
             .onClick(() => {
-              this.pathStack.pop();
+              this.connect();
             })
+
+          if (this.status !== PageStatus.None) {
+            Column({ space: 6 }) {
+              if (this.isBusy()) {
+                Row({ space: 8 }) {
+                  LoadingProgress()
+                    .width(14)
+                    .height(14)
+                    .color($r('app.color.text_secondary'))
+                  Text(this.statusText())
+                    .fontSize(13)
+                    .lineHeight(20)
+                    .fontColor(this.statusColor())
+                    .layoutWeight(1)
+                }
+                .width('100%')
+                .alignItems(VerticalAlign.Center)
+              } else {
+                Text(this.statusText())
+                  .fontSize(13)
+                  .lineHeight(20)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor(this.statusColor())
+                  .width('100%')
+              }
+              if (this.errorDetail.length > 0) {
+                Text($r('app.string.error_server_detail', this.errorDetail))
+                  .fontSize(12)
+                  .lineHeight(18)
+                  .fontColor($r('app.color.text_secondary'))
+                  .maxLines(3)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  .width('100%')
+              }
+            }
+            .width('100%')
+            .alignItems(HorizontalAlign.Start)
+            .padding(14)
+            .borderRadius(12)
+            .backgroundColor(this.statusBackground())
+          }
+
+          if (this.status === PageStatus.Connected) {
+            Button($r('app.string.config_projects_button'))
+              .type(ButtonType.Normal)
+              .width('100%')
+              .height(48)
+              .fontSize(15)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.accent'))
+              .backgroundColor($r('app.color.selected_background'))
+              .borderRadius(12)
+              .onClick(() => {
+                this.pathStack.pop();
+              })
+          }
         }
+        .width('100%')
+        .padding({ left: 20, right: 20, top: 20, bottom: 24 })
+        .alignItems(HorizontalAlign.Start)
       }
       .width('100%')
-      .padding(16)
-      .alignItems(HorizontalAlign.Start)
-    }
-    .width('100%')
-    .height('100%')
-    .align(Alignment.Top)
-    .backgroundColor($r('app.color.page_background'))
-    .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.Spring)
+      .height('100%')
+      .align(Alignment.Top)
+      .backgroundColor($r('app.color.page_background'))
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.Spring)
     }
     .title($r('app.string.server_settings_title'))
     .onReady((ctx: NavDestinationContext) => {

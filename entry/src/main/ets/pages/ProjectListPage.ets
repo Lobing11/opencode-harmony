@@ -1,5 +1,5 @@
 import { common } from '@kit.AbilityKit';
-import { OpenCodeError, OpenCodeErrorKind } from '../network/OpenCodeError';
+import { OpenCodeError, OpenCodeErrorKind, serverDetailOf } from '../network/OpenCodeError';
 import { Project, projectDisplayName } from '../models/Project';
 import { ProjectService } from '../services/ProjectService';
 import { ServerConfigStore, StoredServerConfig } from '../storage/ServerConfigStore';
@@ -28,6 +28,7 @@ export struct ProjectListPage {
   @Local hasError: boolean = false;
   @Local errorKind: OpenCodeErrorKind = OpenCodeErrorKind.Unknown;
   @Local errorStatusCode: number = 0;
+  @Local errorDetail: string = '';
   @Local isConfigMissing: boolean = false;
   @Local selectionSaveFailed: boolean = false;
   @Local appState: AppState = getAppState();
@@ -114,6 +115,7 @@ export struct ProjectListPage {
   private async loadProjects(allowAutoNavigation: boolean): Promise<void> {
     this.isLoading = true;
     this.hasError = false;
+    this.errorDetail = '';
     this.isConfigMissing = false;
     try {
       const config: StoredServerConfig = await this.loadServerConfig();
@@ -183,6 +185,7 @@ export struct ProjectListPage {
       this.errorKind = OpenCodeErrorKind.Unknown;
       this.errorStatusCode = 0;
     }
+    this.errorDetail = serverDetailOf(error);
   }
 
   private pushSessionList(project: Project): void {
@@ -227,44 +230,50 @@ export struct ProjectListPage {
 
   build() {
     NavDestination() {
-      Column({ space: 16 }) {
+      Column({ space: 0 }) {
         Row() {
           Column({ space: 4 }) {
             Text($r('app.string.projects_title'))
-              .fontSize(24)
+              .fontSize(28)
               .fontWeight(FontWeight.Bold)
               .fontColor($r('app.color.text_primary'))
             Text($r('app.string.projects_subtitle'))
-              .fontSize(14)
+              .fontSize(13)
               .fontColor($r('app.color.text_secondary'))
           }
           .alignItems(HorizontalAlign.Start)
           .layoutWeight(1)
 
           Button($r('app.string.action_server_settings'))
-            .type(ButtonType.Capsule)
-            .fontSize(14)
+            .type(ButtonType.Normal)
             .height(36)
-            .padding({ left: 14, right: 14 })
+            .fontSize(13)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.accent'))
+            .backgroundColor($r('app.color.selected_background'))
+            .borderRadius(10)
+            .padding({ left: 12, right: 12 })
             .onClick(() => {
               this.openServerConfig();
             })
         }
         .width('100%')
         .alignItems(VerticalAlign.Center)
+        .padding({ left: 20, right: 20, top: 20, bottom: 12 })
 
         if (this.selectionSaveFailed) {
           Text($r('app.string.selection_save_failed'))
             .fontSize(12)
             .fontColor($r('app.color.error_text'))
             .width('100%')
+            .padding({ left: 20, right: 20, bottom: 8 })
         }
 
         if (this.isLoading) {
           Column({ space: 12 }) {
             LoadingProgress()
-              .width(36)
-              .height(36)
+              .width(28)
+              .height(28)
               .color($r('app.color.accent'))
             Text($r('app.string.loading_projects'))
               .fontSize(14)
@@ -274,15 +283,30 @@ export struct ProjectListPage {
           .layoutWeight(1)
           .justifyContent(FlexAlign.Center)
         } else if (this.isConfigMissing) {
-          Column({ space: 12 }) {
-            Text($r('app.string.projects_config_missing'))
-              .fontSize(14)
-              .lineHeight(20)
-              .fontColor($r('app.color.text_secondary'))
-              .textAlign(TextAlign.Center)
+          Column({ space: 16 }) {
+            Column({ space: 8 }) {
+              Text($r('app.string.projects_config_missing_title'))
+                .fontSize(20)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.text_primary'))
+              Text($r('app.string.projects_config_missing'))
+                .fontSize(14)
+                .lineHeight(22)
+                .fontColor($r('app.color.text_secondary'))
+                .textAlign(TextAlign.Center)
+            }
+            .width('100%')
+            .alignItems(HorizontalAlign.Center)
+
             Button($r('app.string.action_configure_server'))
-              .height(40)
-              .fontSize(14)
+              .type(ButtonType.Normal)
+              .height(48)
+              .fontSize(15)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.on_accent_text'))
+              .backgroundColor($r('app.color.accent'))
+              .borderRadius(12)
+              .padding({ left: 24, right: 24 })
               .onClick(() => {
                 this.openServerConfig();
               })
@@ -292,43 +316,89 @@ export struct ProjectListPage {
           .justifyContent(FlexAlign.Center)
           .padding({ left: 24, right: 24 })
         } else if (this.hasError) {
-          Column({ space: 12 }) {
-            Text(errorMessageFor(this.errorKind, this.errorStatusCode))
-              .fontSize(14)
-              .lineHeight(20)
-              .fontColor($r('app.color.error_text'))
-              .textAlign(TextAlign.Center)
+          Column({ space: 16 }) {
+            Column({ space: 8 }) {
+              Text(errorMessageFor(this.errorKind, this.errorStatusCode))
+                .fontSize(15)
+                .lineHeight(22)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.error_text'))
+                .width('100%')
+              if (this.errorDetail.length > 0) {
+                Text($r('app.string.error_server_detail', this.errorDetail))
+                  .fontSize(12)
+                  .lineHeight(18)
+                  .fontColor($r('app.color.text_secondary'))
+                  .maxLines(3)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  .width('100%')
+              }
+            }
+            .width('100%')
+            .alignItems(HorizontalAlign.Start)
+            .padding(16)
+            .borderRadius(16)
+            .backgroundColor($r('app.color.error_background'))
+
             Row({ space: 12 }) {
               Button($r('app.string.action_retry'))
-                .height(40)
-                .fontSize(14)
+                .type(ButtonType.Normal)
+                .layoutWeight(1)
+                .height(46)
+                .fontSize(15)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.on_accent_text'))
+                .backgroundColor($r('app.color.accent'))
+                .borderRadius(12)
                 .onClick(() => {
                   this.loadProjects(false);
                 })
               Button($r('app.string.action_server_settings'))
-                .height(40)
-                .fontSize(14)
-                .fontColor($r('app.color.accent'))
-                .backgroundColor($r('app.color.selected_background'))
+                .type(ButtonType.Normal)
+                .layoutWeight(1)
+                .height(46)
+                .fontSize(15)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.text_primary'))
+                .backgroundColor($r('app.color.input_background'))
+                .borderRadius(12)
+                .border({ width: 1, color: $r('app.color.border_default') })
                 .onClick(() => {
                   this.openServerConfig();
                 })
             }
+            .width('100%')
           }
           .width('100%')
           .layoutWeight(1)
           .justifyContent(FlexAlign.Center)
-          .padding({ left: 24, right: 24 })
+          .padding({ left: 20, right: 20 })
         } else if (this.projects.length === 0) {
-          Column({ space: 12 }) {
-            Text($r('app.string.projects_empty'))
-              .fontSize(14)
-              .lineHeight(20)
-              .fontColor($r('app.color.text_secondary'))
-              .textAlign(TextAlign.Center)
+          Column({ space: 16 }) {
+            Column({ space: 8 }) {
+              Text($r('app.string.projects_empty_title'))
+                .fontSize(20)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.text_primary'))
+              Text($r('app.string.projects_empty'))
+                .fontSize(14)
+                .lineHeight(22)
+                .fontColor($r('app.color.text_secondary'))
+                .textAlign(TextAlign.Center)
+            }
+            .width('100%')
+            .alignItems(HorizontalAlign.Center)
+
             Button($r('app.string.action_refresh'))
-              .height(40)
-              .fontSize(14)
+              .type(ButtonType.Normal)
+              .height(46)
+              .fontSize(15)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.text_primary'))
+              .backgroundColor($r('app.color.input_background'))
+              .borderRadius(12)
+              .border({ width: 1, color: $r('app.color.border_default') })
+              .padding({ left: 24, right: 24 })
               .onClick(() => {
                 this.loadProjects(false);
               })
@@ -339,27 +409,31 @@ export struct ProjectListPage {
           .padding({ left: 24, right: 24 })
         } else {
           Row() {
-            Text($r('app.string.projects_count', `${this.projects.length}`))
-              .fontSize(13)
-              .fontColor($r('app.color.text_secondary'))
+            Text($r('app.string.projects_count', this.projects.length.toString()))
+              .fontSize(12)
+              .fontColor($r('app.color.text_tertiary'))
             Blank()
             Button($r('app.string.action_refresh'))
-              .type(ButtonType.Capsule)
-              .fontSize(13)
+              .type(ButtonType.Normal)
               .height(32)
-              .padding({ left: 12, right: 12 })
+              .fontSize(13)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.accent'))
+              .backgroundColor(Color.Transparent)
+              .padding({ left: 8, right: 8 })
               .onClick(() => {
                 this.loadProjects(false);
               })
           }
           .width('100%')
           .alignItems(VerticalAlign.Center)
+          .padding({ left: 20, right: 20, bottom: 8 })
 
           List({ space: 12 }) {
             ForEach(this.projects, (project: Project): void => {
               ListItem() {
-                Column({ space: 6 }) {
-                  Row() {
+                Column({ space: 8 }) {
+                  Row({ space: 8 }) {
                     Text(this.projectTitle(project))
                       .fontSize(17)
                       .fontWeight(FontWeight.Medium)
@@ -368,13 +442,18 @@ export struct ProjectListPage {
                       .textOverflow({ overflow: TextOverflow.Ellipsis })
                       .layoutWeight(1)
                     if (this.isSelectedProject(project)) {
-                      Text($r('app.string.selected_tag'))
-                        .fontSize(11)
-                        .fontColor($r('app.color.accent'))
-                        .padding({ left: 8, right: 8, top: 2, bottom: 2 })
-                        .borderRadius(10)
-                        .backgroundColor($r('app.color.selected_background'))
-                        .margin({ left: 8 })
+                      Row({ space: 4 }) {
+                        Row()
+                          .width(6)
+                          .height(6)
+                          .borderRadius(3)
+                          .backgroundColor($r('app.color.accent'))
+                        Text($r('app.string.selected_tag'))
+                          .fontSize(11)
+                          .fontWeight(FontWeight.Medium)
+                          .fontColor($r('app.color.accent'))
+                      }
+                      .alignItems(VerticalAlign.Center)
                     }
                   }
                   .width('100%')
@@ -382,6 +461,7 @@ export struct ProjectListPage {
 
                   Text(project.canonical)
                     .fontSize(12)
+                    .lineHeight(18)
                     .fontColor($r('app.color.text_secondary'))
                     .maxLines(1)
                     .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -390,21 +470,20 @@ export struct ProjectListPage {
                   if (project.vcs !== undefined && project.vcs.length > 0) {
                     Text(project.vcs)
                       .fontSize(11)
-                      .fontColor($r('app.color.text_secondary'))
-                      .padding({ left: 6, right: 6, top: 1, bottom: 1 })
+                      .fontColor($r('app.color.text_tertiary'))
+                      .padding({ left: 8, right: 8, top: 3, bottom: 3 })
                       .borderRadius(6)
-                      .backgroundColor($r('app.color.page_background'))
+                      .backgroundColor($r('app.color.surface_muted'))
                   }
                 }
                 .width('100%')
                 .alignItems(HorizontalAlign.Start)
-                .padding(14)
-                .borderRadius(12)
-                .backgroundColor($r('app.color.input_background'))
-                .border({
-                  width: 1.5,
-                  color: this.isSelectedProject(project) ? $r('app.color.accent') : $r('app.color.border_default')
-                })
+                .padding(16)
+                .borderRadius(16)
+                .backgroundColor(this.isSelectedProject(project)
+                  ? $r('app.color.selected_background')
+                  : $r('app.color.input_background'))
+                .border({ width: 1, color: $r('app.color.border_default') })
                 .onClick(() => {
                   this.onProjectTap(project);
                 })
@@ -413,12 +492,12 @@ export struct ProjectListPage {
           }
           .width('100%')
           .layoutWeight(1)
+          .padding({ left: 20, right: 20, bottom: 16 })
           .scrollBar(BarState.Off)
         }
       }
       .width('100%')
       .height('100%')
-      .padding(16)
       .backgroundColor($r('app.color.page_background'))
     }
     .hideTitleBar(true)

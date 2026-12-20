@@ -2,7 +2,14 @@ import { http } from '@kit.NetworkKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { buildRequestHeaders } from './BasicAuth';
 import { buildRequestUrl, DEFAULT_PORT, normalizeBaseUrl } from './ServerAddress';
-import { kindForHttpCode, kindForStatus, OpenCodeError, OpenCodeErrorKind } from './OpenCodeError';
+import {
+  kindForHttpCode,
+  kindForStatus,
+  OpenCodeError,
+  OpenCodeErrorKind,
+  parseServerErrorBody,
+  ServerErrorDetail
+} from './OpenCodeError';
 import { EventStreamClient, EventStreamConnection } from './EventStreamClient';
 
 /**
@@ -101,7 +108,11 @@ export class OpenCodeClient {
 
       const status: number = response.responseCode;
       if (status < 200 || status >= 300) {
-        throw new OpenCodeError(kindForStatus(status), `OpenCode Server responded with HTTP ${status}`, status);
+        const detail: ServerErrorDetail = parseServerErrorBody(response.result);
+        const message: string = detail.message.length > 0
+          ? detail.message
+          : `OpenCode Server responded with HTTP ${status}`;
+        throw new OpenCodeError(kindForStatus(status), message, status, detail.tag, detail.message);
       }
       return parseJson<T>(response.result);
     } finally {

@@ -2,43 +2,71 @@
   "color": [
     {
       "name": "start_window_background",
-      "value": "#FFFFFF"
+      "value": "#F4F4F5"
     },
     {
       "name": "page_background",
-      "value": "#F1F3F5"
+      "value": "#F4F4F5"
     },
     {
       "name": "input_background",
       "value": "#FFFFFF"
     },
     {
+      "name": "surface_muted",
+      "value": "#F7F7F8"
+    },
+    {
       "name": "text_primary",
-      "value": "#182431"
+      "value": "#171717"
     },
     {
       "name": "text_secondary",
-      "value": "#5F6B7A"
+      "value": "#6B6B70"
+    },
+    {
+      "name": "text_tertiary",
+      "value": "#85858D"
     },
     {
       "name": "error_text",
-      "value": "#D93026"
+      "value": "#B93838"
     },
     {
       "name": "success_text",
-      "value": "#1F8A4C"
+      "value": "#237A4B"
     },
     {
       "name": "accent",
-      "value": "#0A59F7"
+      "value": "#2563EB"
     },
     {
       "name": "selected_background",
-      "value": "#EAF2FF"
+      "value": "#EAF1FF"
     },
     {
       "name": "border_default",
-      "value": "#E2E6EA"
+      "value": "#E8E8EC"
+    },
+    {
+      "name": "error_background",
+      "value": "#FCF1F1"
+    },
+    {
+      "name": "success_background",
+      "value": "#EEF7F1"
+    },
+    {
+      "name": "warning_text",
+      "value": "#946200"
+    },
+    {
+      "name": "warning_background",
+      "value": "#FFF8E8"
+    },
+    {
+      "name": "on_accent_text",
+      "value": "#FFFFFF"
     }
   ]
 }

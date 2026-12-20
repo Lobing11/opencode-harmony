@@ -1,5 +1,5 @@
 import { common } from '@kit.AbilityKit';
-import { OpenCodeError, OpenCodeErrorKind } from '../network/OpenCodeError';
+import { OpenCodeError, OpenCodeErrorKind, serverDetailOf } from '../network/OpenCodeError';
 import { Session } from '../models/Session';
 import { SessionService } from '../services/SessionService';
 import { ServerConfigStore, StoredServerConfig } from '../storage/ServerConfigStore';
@@ -23,6 +23,7 @@ export struct NewSessionPage {
   @Local hasError: boolean = false;
   @Local errorKind: OpenCodeErrorKind = OpenCodeErrorKind.Unknown;
   @Local errorStatusCode: number = 0;
+  @Local errorDetail: string = '';
   @Local projectName: string = '';
   @Local canonical: string = '';
   @Local appState: AppState = getAppState();
@@ -73,6 +74,7 @@ export struct NewSessionPage {
       this.errorKind = OpenCodeErrorKind.Unknown;
       this.errorStatusCode = 0;
     }
+    this.errorDetail = serverDetailOf(error);
   }
 
   private async createSession(): Promise<void> {
@@ -83,10 +85,12 @@ export struct NewSessionPage {
       this.hasError = true;
       this.errorKind = OpenCodeErrorKind.InvalidRequest;
       this.errorStatusCode = 0;
+      this.errorDetail = '';
       return;
     }
     this.isCreating = true;
     this.hasError = false;
+    this.errorDetail = '';
     try {
       const config: StoredServerConfig = await this.loadServerConfig();
       if (config.address.length === 0 || config.password.length === 0) {
@@ -120,11 +124,11 @@ export struct NewSessionPage {
   build() {
     NavDestination() {
       Scroll() {
-        Column({ space: 18 }) {
+        Column({ space: 20 }) {
           Column({ space: 6 }) {
             Text($r('app.string.new_session_project_label'))
-              .fontSize(13)
-              .fontColor($r('app.color.text_secondary'))
+              .fontSize(12)
+              .fontColor($r('app.color.text_tertiary'))
               .width('100%')
             Text(this.projectHeading())
               .fontSize(18)
@@ -134,6 +138,7 @@ export struct NewSessionPage {
             if (this.canonical.length > 0) {
               Text(this.canonical)
                 .fontSize(12)
+                .lineHeight(18)
                 .fontColor($r('app.color.text_secondary'))
                 .maxLines(2)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -142,52 +147,75 @@ export struct NewSessionPage {
           }
           .width('100%')
           .alignItems(HorizontalAlign.Start)
-          .padding(14)
-          .borderRadius(12)
+          .padding(16)
+          .borderRadius(16)
           .backgroundColor($r('app.color.input_background'))
           .border({ width: 1, color: $r('app.color.border_default') })
 
-          Column({ space: 6 }) {
+          Column({ space: 8 }) {
             Text($r('app.string.new_session_title_label'))
-              .fontSize(14)
+              .fontSize(13)
               .fontWeight(FontWeight.Medium)
-              .fontColor($r('app.color.text_primary'))
+              .fontColor($r('app.color.text_secondary'))
               .width('100%')
             TextInput({ placeholder: $r('app.string.new_session_title_placeholder'), text: this.titleText })
               .width('100%')
-              .height(44)
+              .height(48)
+              .fontSize(15)
+              .fontColor($r('app.color.text_primary'))
+              .placeholderColor($r('app.color.text_tertiary'))
               .backgroundColor($r('app.color.input_background'))
-              .borderRadius(8)
+              .borderRadius(12)
               .border({ width: 1, color: $r('app.color.border_default') })
               .enabled(!this.isCreating)
               .onChange((value: string) => {
                 this.titleText = value;
                 this.hasError = false;
+                this.errorDetail = '';
               })
           }
           .width('100%')
           .alignItems(HorizontalAlign.Start)
 
-          Button(this.isCreating ? $r('app.string.new_session_creating') : $r('app.string.new_session_create_button'))
+          if (this.hasError) {
+            Column({ space: 6 }) {
+              Text(errorMessageFor(this.errorKind, this.errorStatusCode))
+                .fontSize(13)
+                .lineHeight(20)
+                .fontColor($r('app.color.error_text'))
+                .width('100%')
+              if (this.errorDetail.length > 0) {
+                Text($r('app.string.error_server_detail', this.errorDetail))
+                  .fontSize(12)
+                  .lineHeight(18)
+                  .fontColor($r('app.color.text_secondary'))
+                  .maxLines(3)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  .width('100%')
+              }
+            }
             .width('100%')
-            .height(44)
-            .fontSize(16)
+            .padding(12)
+            .borderRadius(12)
+            .backgroundColor($r('app.color.error_background'))
+          }
+
+          Button(this.isCreating ? $r('app.string.new_session_creating') : $r('app.string.new_session_create_button'))
+            .type(ButtonType.Normal)
+            .width('100%')
+            .height(48)
+            .fontSize(15)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.on_accent_text'))
+            .backgroundColor($r('app.color.accent'))
+            .borderRadius(12)
             .enabled(!this.isCreating)
             .onClick(() => {
               this.createSession();
             })
-
-          if (this.hasError) {
-            Text(errorMessageFor(this.errorKind, this.errorStatusCode))
-              .fontSize(14)
-              .lineHeight(20)
-              .fontColor($r('app.color.error_text'))
-              .width('100%')
-              .textAlign(TextAlign.Center)
-          }
         }
         .width('100%')
-        .padding(16)
+        .padding({ left: 20, right: 20, top: 20, bottom: 24 })
         .alignItems(HorizontalAlign.Start)
       }
       .width('100%')

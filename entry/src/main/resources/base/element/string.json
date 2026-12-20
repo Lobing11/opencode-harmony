@@ -101,6 +101,22 @@
       "value": "请求无效（400）：请求参数或格式不被服务端接受"
     },
     {
+      "name": "status_forbidden",
+      "value": "没有权限（403）：当前账号无法执行此操作"
+    },
+    {
+      "name": "status_conflict",
+      "value": "请求冲突（409）：请刷新后重试"
+    },
+    {
+      "name": "status_rate_limited",
+      "value": "请求过于频繁（429）：请稍后重试"
+    },
+    {
+      "name": "status_server_unavailable",
+      "value": "服务暂时不可用（%s）：请确认电脑上的 OpenCode Server 运行正常"
+    },
+    {
       "name": "status_server_error",
       "value": "服务端返回错误（HTTP %s）"
     },
@@ -154,19 +170,19 @@
     },
     {
       "name": "projects_subtitle",
-      "value": "选择一个项目查看会话"
+      "value": "选择项目查看会话与对话"
     },
     {
       "name": "projects_count",
-      "value": "共 %s 个项目"
+      "value": "%s 个项目"
     },
     {
       "name": "projects_empty",
-      "value": "服务端暂无项目。在电脑上用 OpenCode 打开一个项目后再刷新。"
+      "value": "在电脑上用 OpenCode 打开一个项目后，点击刷新即可看到。"
     },
     {
       "name": "projects_config_missing",
-      "value": "尚未配置 OpenCode Server，请先填写服务器地址与密码。"
+      "value": "配置服务器地址与密码后，即可在这里看到项目。"
     },
     {
       "name": "action_server_settings",
@@ -210,7 +226,7 @@
     },
     {
       "name": "sessions_empty",
-      "value": "还没有会话，点击下方按钮新建一个。"
+      "value": "点击下方按钮新建一个会话。"
     },
     {
       "name": "new_session_button",
@@ -274,7 +290,7 @@
     },
     {
       "name": "chat_empty_messages",
-      "value": "还没有消息，发送第一条消息开始对话。"
+      "value": "发送第一条消息，回复会在这里逐字显示。"
     },
     {
       "name": "loading_messages",
@@ -419,6 +435,26 @@
     {
       "name": "chat_retry_notice",
       "value": "请求失败，正在第 %s 次重试"
+    },
+    {
+      "name": "projects_empty_title",
+      "value": "暂无项目"
+    },
+    {
+      "name": "projects_config_missing_title",
+      "value": "尚未连接服务器"
+    },
+    {
+      "name": "sessions_empty_title",
+      "value": "还没有会话"
+    },
+    {
+      "name": "chat_empty_title",
+      "value": "开始新的对话"
+    },
+    {
+      "name": "error_server_detail",
+      "value": "服务端信息：%s"
     }
   ]
 }

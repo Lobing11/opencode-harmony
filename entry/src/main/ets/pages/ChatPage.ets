@@ -1,5 +1,5 @@
 import { common } from '@kit.AbilityKit';
-import { OpenCodeError, OpenCodeErrorKind } from '../network/OpenCodeError';
+import { OpenCodeError, OpenCodeErrorKind, serverDetailOf } from '../network/OpenCodeError';
 import { SseFrame } from '../network/SseParser';
 import { EventStreamConnection, EventStreamListener } from '../network/EventStreamClient';
 import { assistantMessageText, assistantToolParts, Message, MessageToolPart } from '../models/Message';
@@ -100,10 +100,12 @@ export struct ChatPage {
   @Local loadError: boolean = false;
   @Local loadErrorKind: OpenCodeErrorKind = OpenCodeErrorKind.Unknown;
   @Local loadErrorStatusCode: number = 0;
+  @Local loadErrorDetail: string = '';
   @Local streamState: StreamState = StreamState.Connecting;
   @Local streamHasError: boolean = false;
   @Local streamErrorKind: OpenCodeErrorKind = OpenCodeErrorKind.Unknown;
   @Local streamErrorStatusCode: number = 0;
+  @Local streamErrorDetail: string = '';
   @Local reconnectAttempt: number = 0;
   @Local reconnectDelayMs: number = 0;
   @Local isSending: boolean = false;
@@ -117,6 +119,7 @@ export struct ChatPage {
   @Local sendError: boolean = false;
   @Local sendErrorKind: OpenCodeErrorKind = OpenCodeErrorKind.Unknown;
   @Local sendErrorStatusCode: number = 0;
+  @Local sendErrorDetail: string = '';
   @Local generationFailed: boolean = false;
   @Local generationMessage: string = '';
   @Local generationErrorType: string = '';
@@ -215,6 +218,7 @@ export struct ChatPage {
   private async connectAndLoad(): Promise<void> {
     this.isLoading = true;
     this.loadError = false;
+    this.loadErrorDetail = '';
     this.streamState = StreamState.Connecting;
     this.streamHasError = false;
     try {
@@ -255,6 +259,7 @@ export struct ChatPage {
     }
     this.streamState = StreamState.Connecting;
     this.streamHasError = false;
+    this.streamErrorDetail = '';
     this.reconnectAttempt = 0;
     this.reconnectDelayMs = 0;
     const listener: EventStreamListener = {
@@ -301,10 +306,12 @@ export struct ChatPage {
       const wasReconnecting: boolean = this.streamState === StreamState.Reconnecting;
       this.streamState = StreamState.Connected;
       this.streamHasError = false;
+      this.streamErrorDetail = '';
       this.reconnectAttempt = 0;
       this.reconnectDelayMs = 0;
       if (wasReconnecting) {
         this.sendError = false;
+        this.sendErrorDetail = '';
         this.refreshMessagesSilently();
       }
       return;
@@ -719,6 +726,7 @@ export struct ChatPage {
     this.streamHasError = true;
     this.streamErrorKind = error.kind;
     this.streamErrorStatusCode = error.statusCode;
+    this.streamErrorDetail = serverDetailOf(error);
     this.reconnectAttempt = 0;
     this.reconnectDelayMs = 0;
     if (this.isGenerating) {
@@ -781,6 +789,7 @@ export struct ChatPage {
       this.loadErrorKind = OpenCodeErrorKind.Unknown;
       this.loadErrorStatusCode = 0;
     }
+    this.loadErrorDetail = serverDetailOf(error);
   }
 
   private setSendError(error: Object): void {
@@ -792,6 +801,7 @@ export struct ChatPage {
       this.sendErrorKind = OpenCodeErrorKind.Unknown;
       this.sendErrorStatusCode = 0;
     }
+    this.sendErrorDetail = serverDetailOf(error);
   }
 
   private canSend(): boolean {
@@ -811,6 +821,7 @@ export struct ChatPage {
     const text: string = this.inputText.trim();
     this.inputText = '';
     this.sendError = false;
+    this.sendErrorDetail = '';
     this.clearGenerationNotice();
     this.hasPendingUser = true;
     this.pendingUserText = text;
@@ -1011,7 +1022,8 @@ export struct ChatPage {
           .width('100%')
         if (tool.detail.length > 0) {
           Text(tool.detail)
-            .fontSize(11)
+            .fontSize(12)
+            .lineHeight(18)
             .fontColor($r('app.color.text_secondary'))
             .maxLines(2)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -1028,13 +1040,13 @@ export struct ChatPage {
 
       Text(this.toolStatusText(tool.status))
         .fontSize(11)
+        .fontWeight(FontWeight.Medium)
         .fontColor(this.toolStatusColor(tool.status))
     }
     .width('100%')
-    .padding({ left: 10, right: 10, top: 8, bottom: 8 })
-    .borderRadius(8)
-    .backgroundColor($r('app.color.page_background'))
-    .border({ width: 1, color: $r('app.color.border_default') })
+    .padding({ left: 12, right: 12, top: 10, bottom: 10 })
+    .borderRadius(10)
+    .backgroundColor($r('app.color.surface_muted'))
   }
 
   @Builder
@@ -1074,8 +1086,8 @@ export struct ChatPage {
       }
       .alignItems(HorizontalAlign.Start)
       .padding(12)
-      .borderRadius(14)
-      .constraintSize({ maxWidth: '82%' })
+      .borderRadius(16)
+      .constraintSize({ maxWidth: '84%' })
       .backgroundColor(params.isUser ? $r('app.color.selected_background') : $r('app.color.input_background'))
       .border({
         width: params.isUser ? 0 : 1,
@@ -1105,7 +1117,7 @@ export struct ChatPage {
       .width('88%')
       .alignItems(HorizontalAlign.Start)
       .padding(12)
-      .borderRadius(14)
+      .borderRadius(16)
       .backgroundColor($r('app.color.input_background'))
       .border({ width: 1, color: $r('app.color.border_default') })
     }
@@ -1127,16 +1139,16 @@ export struct ChatPage {
           Row({ space: 8 }) {
             if (this.streamState === StreamState.Connecting) {
               LoadingProgress()
-                .width(14)
-                .height(14)
+                .width(12)
+                .height(12)
                 .color($r('app.color.text_secondary'))
               Text($r('app.string.chat_stream_connecting'))
                 .fontSize(12)
                 .fontColor($r('app.color.text_secondary'))
             } else if (this.streamState === StreamState.Reconnecting) {
               LoadingProgress()
-                .width(14)
-                .height(14)
+                .width(12)
+                .height(12)
                 .color($r('app.color.text_secondary'))
               Text($r('app.string.chat_stream_reconnecting',
                 this.reconnectAttempt.toString(), this.reconnectDelaySeconds().toString()))
@@ -1144,20 +1156,35 @@ export struct ChatPage {
                 .fontColor($r('app.color.text_secondary'))
                 .layoutWeight(1)
             } else if (this.streamState === StreamState.Connected) {
+              Row()
+                .width(6)
+                .height(6)
+                .borderRadius(3)
+                .backgroundColor($r('app.color.success_text'))
               Text($r('app.string.chat_stream_connected'))
                 .fontSize(12)
-                .fontColor($r('app.color.success_text'))
+                .fontColor($r('app.color.text_secondary'))
             } else {
+              Row()
+                .width(6)
+                .height(6)
+                .borderRadius(3)
+                .backgroundColor($r('app.color.error_text'))
               Text(this.streamHasError
                 ? errorMessageFor(this.streamErrorKind, this.streamErrorStatusCode)
                 : $r('app.string.chat_stream_disconnected'))
                 .fontSize(12)
+                .lineHeight(18)
                 .fontColor($r('app.color.error_text'))
                 .layoutWeight(1)
               Button($r('app.string.chat_reconnect_button'))
-                .type(ButtonType.Capsule)
+                .type(ButtonType.Normal)
                 .fontSize(12)
-                .height(28)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.accent'))
+                .backgroundColor($r('app.color.selected_background'))
+                .height(30)
+                .borderRadius(8)
                 .padding({ left: 10, right: 10 })
                 .onClick(() => {
                   this.reconnectStream();
@@ -1166,16 +1193,26 @@ export struct ChatPage {
           }
           .width('100%')
           .alignItems(VerticalAlign.Center)
+          if (this.streamState === StreamState.Disconnected && this.streamHasError &&
+            this.streamErrorDetail.length > 0) {
+            Text($r('app.string.error_server_detail', this.streamErrorDetail))
+              .fontSize(11)
+              .lineHeight(16)
+              .fontColor($r('app.color.text_secondary'))
+              .maxLines(2)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .width('100%')
+          }
         }
         .width('100%')
         .alignItems(HorizontalAlign.Start)
-        .padding({ left: 16, right: 16, top: 12, bottom: 8 })
+        .padding({ left: 16, right: 16, top: 14, bottom: 10 })
 
         if (this.isLoading) {
           Column({ space: 12 }) {
             LoadingProgress()
-              .width(36)
-              .height(36)
+              .width(28)
+              .height(28)
               .color($r('app.color.accent'))
             Text($r('app.string.loading_messages'))
               .fontSize(14)
@@ -1185,15 +1222,39 @@ export struct ChatPage {
           .layoutWeight(1)
           .justifyContent(FlexAlign.Center)
         } else if (this.loadError) {
-          Column({ space: 12 }) {
-            Text(errorMessageFor(this.loadErrorKind, this.loadErrorStatusCode))
-              .fontSize(14)
-              .lineHeight(20)
-              .fontColor($r('app.color.error_text'))
-              .textAlign(TextAlign.Center)
+          Column({ space: 16 }) {
+            Column({ space: 8 }) {
+              Text(errorMessageFor(this.loadErrorKind, this.loadErrorStatusCode))
+                .fontSize(15)
+                .lineHeight(22)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.error_text'))
+                .width('100%')
+              if (this.loadErrorDetail.length > 0) {
+                Text($r('app.string.error_server_detail', this.loadErrorDetail))
+                  .fontSize(12)
+                  .lineHeight(18)
+                  .fontColor($r('app.color.text_secondary'))
+                  .maxLines(3)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  .width('100%')
+              }
+            }
+            .width('100%')
+            .alignItems(HorizontalAlign.Start)
+            .padding(16)
+            .borderRadius(16)
+            .backgroundColor($r('app.color.error_background'))
+
             Button($r('app.string.action_retry'))
-              .height(40)
-              .fontSize(14)
+              .type(ButtonType.Normal)
+              .width('100%')
+              .height(46)
+              .fontSize(15)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.on_accent_text'))
+              .backgroundColor($r('app.color.accent'))
+              .borderRadius(12)
               .onClick(() => {
                 this.isLoading = true;
                 this.hasStarted = true;
@@ -1203,12 +1264,16 @@ export struct ChatPage {
           .width('100%')
           .layoutWeight(1)
           .justifyContent(FlexAlign.Center)
-          .padding({ left: 24, right: 24 })
+          .padding({ left: 20, right: 20 })
         } else if (this.messages.length === 0 && !this.hasPendingUser && !this.isGenerating) {
-          Column() {
+          Column({ space: 8 }) {
+            Text($r('app.string.chat_empty_title'))
+              .fontSize(20)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.text_primary'))
             Text($r('app.string.chat_empty_messages'))
               .fontSize(14)
-              .lineHeight(20)
+              .lineHeight(22)
               .fontColor($r('app.color.text_secondary'))
               .textAlign(TextAlign.Center)
           }
@@ -1277,125 +1342,180 @@ export struct ChatPage {
           .scrollBar(BarState.Off)
         }
 
-        if (this.retryAttempt > 0) {
-          Column({ space: 2 }) {
-            Text($r('app.string.chat_retry_notice', this.retryAttempt.toString()))
-              .fontSize(12)
-              .fontColor($r('app.color.text_secondary'))
+        if (this.retryAttempt > 0 || this.generationFailed || this.generationInterrupted ||
+          this.completionVisible || this.sendError) {
+          Column({ space: 8 }) {
+            if (this.retryAttempt > 0) {
+              Column({ space: 4 }) {
+                Text($r('app.string.chat_retry_notice', this.retryAttempt.toString()))
+                  .fontSize(12)
+                  .lineHeight(18)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor($r('app.color.warning_text'))
+                  .width('100%')
+                if (this.retryMessage.length > 0) {
+                  Text(this.retryMessage)
+                    .fontSize(12)
+                    .lineHeight(18)
+                    .fontColor($r('app.color.text_secondary'))
+                    .maxLines(2)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    .width('100%')
+                }
+              }
               .width('100%')
-            if (this.retryMessage.length > 0) {
-              Text(this.retryMessage)
-                .fontSize(11)
-                .fontColor($r('app.color.text_secondary'))
-                .maxLines(2)
-                .textOverflow({ overflow: TextOverflow.Ellipsis })
-                .width('100%')
+              .padding(12)
+              .borderRadius(12)
+              .backgroundColor($r('app.color.warning_background'))
+            }
+            if (this.generationFailed) {
+              Column({ space: 4 }) {
+                Text(this.generationFailedText())
+                  .fontSize(13)
+                  .lineHeight(19)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor($r('app.color.error_text'))
+                  .width('100%')
+                if (this.generationErrorType.length > 0) {
+                  Text(this.generationErrorStatus > 0
+                    ? $r('app.string.chat_error_type_status', this.generationErrorType, this.generationErrorStatus.toString())
+                    : $r('app.string.chat_error_type', this.generationErrorType))
+                    .fontSize(12)
+                    .lineHeight(18)
+                    .fontColor($r('app.color.text_secondary'))
+                    .width('100%')
+                }
+                if (this.generationErrorRetryAfterMs > 0) {
+                  Text($r('app.string.chat_error_retry_after',
+                    Math.ceil(this.generationErrorRetryAfterMs / 1000).toString()))
+                    .fontSize(12)
+                    .lineHeight(18)
+                    .fontColor($r('app.color.text_secondary'))
+                    .width('100%')
+                }
+                if (this.generationErrorBody.length > 0) {
+                  Text($r('app.string.chat_error_body', truncateText(this.generationErrorBody, 200)))
+                    .fontSize(12)
+                    .lineHeight(18)
+                    .fontColor($r('app.color.text_secondary'))
+                    .maxLines(3)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    .width('100%')
+                }
+              }
+              .width('100%')
+              .padding(12)
+              .borderRadius(12)
+              .backgroundColor($r('app.color.error_background'))
+            }
+            if (this.generationInterrupted) {
+              Column() {
+                Text(this.interruptionText())
+                  .fontSize(12)
+                  .lineHeight(18)
+                  .fontColor($r('app.color.text_secondary'))
+                  .width('100%')
+              }
+              .width('100%')
+              .padding(12)
+              .borderRadius(12)
+              .backgroundColor($r('app.color.surface_muted'))
+            }
+            if (this.completionVisible) {
+              Column({ space: 4 }) {
+                Text($r('app.string.chat_completion_succeeded'))
+                  .fontSize(12)
+                  .lineHeight(18)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor($r('app.color.success_text'))
+                  .width('100%')
+                if (this.completionFinish === 'length') {
+                  Text($r('app.string.chat_finish_length'))
+                    .fontSize(12)
+                    .lineHeight(18)
+                    .fontColor($r('app.color.error_text'))
+                    .width('100%')
+                }
+                if (this.completionFinish === 'content-filter') {
+                  Text($r('app.string.chat_finish_content_filter'))
+                    .fontSize(12)
+                    .lineHeight(18)
+                    .fontColor($r('app.color.error_text'))
+                    .width('100%')
+                }
+                if (this.completionInputTokens >= 0 && this.completionOutputTokens >= 0) {
+                  Text($r('app.string.chat_completion_tokens',
+                    this.completionInputTokens.toString(), this.completionOutputTokens.toString()))
+                    .fontSize(12)
+                    .lineHeight(18)
+                    .fontColor($r('app.color.text_secondary'))
+                    .width('100%')
+                }
+              }
+              .width('100%')
+              .padding(12)
+              .borderRadius(12)
+              .backgroundColor($r('app.color.success_background'))
+            }
+            if (this.sendError) {
+              Column({ space: 4 }) {
+                Text(this.sendErrorText())
+                  .fontSize(12)
+                  .lineHeight(18)
+                  .fontColor($r('app.color.error_text'))
+                  .width('100%')
+                if (this.sendErrorDetail.length > 0) {
+                  Text($r('app.string.error_server_detail', this.sendErrorDetail))
+                    .fontSize(12)
+                    .lineHeight(18)
+                    .fontColor($r('app.color.text_secondary'))
+                    .maxLines(2)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    .width('100%')
+                }
+              }
+              .width('100%')
+              .padding(12)
+              .borderRadius(12)
+              .backgroundColor($r('app.color.error_background'))
             }
           }
           .width('100%')
-          .padding({ left: 16, right: 16, bottom: 4 })
-        }
-        if (this.generationFailed) {
-          Column({ space: 2 }) {
-            Text(this.generationFailedText())
-              .fontSize(12)
-              .lineHeight(18)
-              .fontColor($r('app.color.error_text'))
-              .width('100%')
-            if (this.generationErrorType.length > 0) {
-              Text(this.generationErrorStatus > 0
-                ? $r('app.string.chat_error_type_status', this.generationErrorType, this.generationErrorStatus.toString())
-                : $r('app.string.chat_error_type', this.generationErrorType))
-                .fontSize(11)
-                .fontColor($r('app.color.error_text'))
-                .width('100%')
-            }
-            if (this.generationErrorRetryAfterMs > 0) {
-              Text($r('app.string.chat_error_retry_after',
-                Math.ceil(this.generationErrorRetryAfterMs / 1000).toString()))
-                .fontSize(11)
-                .fontColor($r('app.color.text_secondary'))
-                .width('100%')
-            }
-            if (this.generationErrorBody.length > 0) {
-              Text($r('app.string.chat_error_body', truncateText(this.generationErrorBody, 200)))
-                .fontSize(11)
-                .fontColor($r('app.color.text_secondary'))
-                .maxLines(3)
-                .textOverflow({ overflow: TextOverflow.Ellipsis })
-                .width('100%')
-            }
-          }
-          .width('100%')
-          .padding({ left: 16, right: 16, bottom: 4 })
-        }
-        if (this.generationInterrupted) {
-          Text(this.interruptionText())
-            .fontSize(12)
-            .fontColor($r('app.color.text_secondary'))
-            .width('100%')
-            .padding({ left: 16, right: 16, bottom: 4 })
-        }
-        if (this.completionVisible) {
-          Column({ space: 2 }) {
-            Text($r('app.string.chat_completion_succeeded'))
-              .fontSize(12)
-              .fontColor($r('app.color.success_text'))
-              .width('100%')
-            if (this.completionFinish === 'length') {
-              Text($r('app.string.chat_finish_length'))
-                .fontSize(11)
-                .fontColor($r('app.color.error_text'))
-                .width('100%')
-            }
-            if (this.completionFinish === 'content-filter') {
-              Text($r('app.string.chat_finish_content_filter'))
-                .fontSize(11)
-                .fontColor($r('app.color.error_text'))
-                .width('100%')
-            }
-            if (this.completionInputTokens >= 0 && this.completionOutputTokens >= 0) {
-              Text($r('app.string.chat_completion_tokens',
-                this.completionInputTokens.toString(), this.completionOutputTokens.toString()))
-                .fontSize(11)
-                .fontColor($r('app.color.text_secondary'))
-                .width('100%')
-            }
-          }
-          .width('100%')
-          .padding({ left: 16, right: 16, bottom: 4 })
-        }
-        if (this.sendError) {
-          Text(this.sendErrorText())
-            .fontSize(12)
-            .lineHeight(18)
-            .fontColor($r('app.color.error_text'))
-            .width('100%')
-            .padding({ left: 16, right: 16, bottom: 4 })
+          .padding({ left: 16, right: 16, bottom: 8 })
         }
 
-        Row({ space: 10 }) {
+        Row({ space: 8 }) {
           TextInput({ placeholder: $r('app.string.chat_input_placeholder'), text: this.inputText })
             .layoutWeight(1)
             .height(44)
-            .backgroundColor($r('app.color.input_background'))
-            .borderRadius(8)
+            .fontSize(15)
+            .fontColor($r('app.color.text_primary'))
+            .placeholderColor($r('app.color.text_tertiary'))
+            .backgroundColor($r('app.color.surface_muted'))
+            .borderRadius(12)
             .border({ width: 1, color: $r('app.color.border_default') })
             .enabled(!this.isSending)
             .onChange((value: string) => {
               this.inputText = value;
               this.sendError = false;
+              this.sendErrorDetail = '';
             })
           Button($r('app.string.chat_send_button'))
+            .type(ButtonType.Normal)
             .height(44)
-            .fontSize(15)
+            .fontSize(14)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.on_accent_text'))
+            .backgroundColor($r('app.color.accent'))
+            .borderRadius(12)
+            .padding({ left: 16, right: 16 })
             .enabled(this.canSend())
             .onClick(() => {
               this.sendPrompt();
             })
         }
         .width('100%')
-        .padding(12)
+        .padding({ left: 16, right: 16, top: 8, bottom: 12 })
         .alignItems(VerticalAlign.Center)
       }
       .width('100%')

@@ -17,7 +17,15 @@ import {
   validatePortText,
   validateServerConfig
 } from '../main/ets/network/ServerAddress';
-import { kindForHttpCode, kindForStatus, OpenCodeError, OpenCodeErrorKind } from '../main/ets/network/OpenCodeError';
+import {
+  kindForHttpCode,
+  kindForStatus,
+  OpenCodeError,
+  OpenCodeErrorKind,
+  parseServerErrorBody,
+  ServerErrorDetail,
+  serverDetailOf
+} from '../main/ets/network/OpenCodeError';
 import { OpenCodeClient } from '../main/ets/network/OpenCodeClient';
 
 function bytesToText(bytes: Uint8Array): string {
@@ -182,9 +190,47 @@ export default function networkTest() {
     it('classifies HTTP statuses', 0, () => {
       expect(kindForStatus(400)).assertEqual(OpenCodeErrorKind.InvalidRequest);
       expect(kindForStatus(401)).assertEqual(OpenCodeErrorKind.Unauthorized);
-      expect(kindForStatus(403)).assertEqual(OpenCodeErrorKind.Server);
+      expect(kindForStatus(403)).assertEqual(OpenCodeErrorKind.Forbidden);
       expect(kindForStatus(404)).assertEqual(OpenCodeErrorKind.NotFound);
+      expect(kindForStatus(409)).assertEqual(OpenCodeErrorKind.Conflict);
+      expect(kindForStatus(418)).assertEqual(OpenCodeErrorKind.Server);
+      expect(kindForStatus(429)).assertEqual(OpenCodeErrorKind.RateLimited);
       expect(kindForStatus(500)).assertEqual(OpenCodeErrorKind.Server);
+      expect(kindForStatus(502)).assertEqual(OpenCodeErrorKind.ServerUnavailable);
+      expect(kindForStatus(503)).assertEqual(OpenCodeErrorKind.ServerUnavailable);
+      expect(kindForStatus(504)).assertEqual(OpenCodeErrorKind.ServerUnavailable);
+      expect(kindForStatus(302)).assertEqual(OpenCodeErrorKind.Unknown);
+    });
+
+    it('parses OpenCode error envelopes', 0, () => {
+      const detail: ServerErrorDetail = parseServerErrorBody('{"_tag":"ConflictError","message":"  already exists  "}');
+      expect(detail.tag).assertEqual('ConflictError');
+      expect(detail.message).assertEqual('already exists');
+    });
+
+    it('ignores malformed or non-string error bodies', 0, () => {
+      expect(parseServerErrorBody('').message).assertEqual('');
+      expect(parseServerErrorBody('not json').message).assertEqual('');
+      expect(parseServerErrorBody('{"_tag":123,"message":456}').tag).assertEqual('');
+      expect(parseServerErrorBody('{"_tag":123,"message":456}').message).assertEqual('');
+      expect(parseServerErrorBody(new ArrayBuffer(4)).message).assertEqual('');
+      expect(parseServerErrorBody('null').message).assertEqual('');
+    });
+
+    it('carries server envelope detail and truncates display detail', 0, () => {
+      const error: OpenCodeError = new OpenCodeError(
+        OpenCodeErrorKind.Conflict, 'already exists', 409, 'ConflictError', 'already exists'
+      );
+      expect(error.serverTag).assertEqual('ConflictError');
+      expect(error.serverMessage).assertEqual('already exists');
+      expect(serverDetailOf(error)).assertEqual('already exists');
+      expect(serverDetailOf(new OpenCodeError(OpenCodeErrorKind.Server, 'HTTP 500', 500))).assertEqual('');
+      expect(serverDetailOf('not an error')).assertEqual('');
+      const longMessage: string = 'x'.repeat(240);
+      const longError: OpenCodeError = new OpenCodeError(
+        OpenCodeErrorKind.Server, 'err', 500, 'Err', longMessage
+      );
+      expect(serverDetailOf(longError).length).assertEqual(201);
     });
 
     it('classifies transport error codes from the SDK', 0, () => {

@@ -1,5 +1,5 @@
 import { common } from '@kit.AbilityKit';
-import { OpenCodeError, OpenCodeErrorKind } from '../network/OpenCodeError';
+import { OpenCodeError, OpenCodeErrorKind, serverDetailOf } from '../network/OpenCodeError';
 import { Session, sessionDisplayTitle } from '../models/Session';
 import { isSelectedSessionGone, SessionService } from '../services/SessionService';
 import { ServerConfigStore, StoredServerConfig } from '../storage/ServerConfigStore';
@@ -37,6 +37,7 @@ export struct SessionListPage {
   @Local hasError: boolean = false;
   @Local errorKind: OpenCodeErrorKind = OpenCodeErrorKind.Unknown;
   @Local errorStatusCode: number = 0;
+  @Local errorDetail: string = '';
   @Local selectionSaveFailed: boolean = false;
   @Local projectName: string = '';
   @Local appState: AppState = getAppState();
@@ -97,11 +98,13 @@ export struct SessionListPage {
       this.hasError = true;
       this.errorKind = OpenCodeErrorKind.InvalidRequest;
       this.errorStatusCode = 0;
+      this.errorDetail = '';
       this.isLoading = false;
       return;
     }
     this.isLoading = true;
     this.hasError = false;
+    this.errorDetail = '';
     try {
       const config: StoredServerConfig = await this.loadServerConfig();
       if (config.address.length === 0 || config.password.length === 0) {
@@ -159,6 +162,7 @@ export struct SessionListPage {
       this.errorKind = OpenCodeErrorKind.Unknown;
       this.errorStatusCode = 0;
     }
+    this.errorDetail = serverDetailOf(error);
   }
 
   private async onSessionTap(session: Session): Promise<void> {
@@ -212,10 +216,10 @@ export struct SessionListPage {
 
   build() {
     NavDestination() {
-      Column({ space: 14 }) {
+      Column({ space: 0 }) {
         Column({ space: 4 }) {
           Text(this.projectHeading())
-            .fontSize(18)
+            .fontSize(20)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.text_primary'))
             .maxLines(1)
@@ -224,7 +228,8 @@ export struct SessionListPage {
           if (this.canonical.length > 0) {
             Text(this.canonical)
               .fontSize(12)
-              .fontColor($r('app.color.text_secondary'))
+              .lineHeight(18)
+              .fontColor($r('app.color.text_tertiary'))
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
               .width('100%')
@@ -232,19 +237,21 @@ export struct SessionListPage {
         }
         .width('100%')
         .alignItems(HorizontalAlign.Start)
+        .padding({ left: 20, right: 20, top: 16, bottom: 12 })
 
         if (this.selectionSaveFailed) {
           Text($r('app.string.selection_save_failed'))
             .fontSize(12)
             .fontColor($r('app.color.error_text'))
             .width('100%')
+            .padding({ left: 20, right: 20, bottom: 8 })
         }
 
         if (this.isLoading) {
           Column({ space: 12 }) {
             LoadingProgress()
-              .width(36)
-              .height(36)
+              .width(28)
+              .height(28)
               .color($r('app.color.accent'))
             Text($r('app.string.loading_sessions'))
               .fontSize(14)
@@ -254,15 +261,39 @@ export struct SessionListPage {
           .layoutWeight(1)
           .justifyContent(FlexAlign.Center)
         } else if (this.hasError) {
-          Column({ space: 12 }) {
-            Text(errorMessageFor(this.errorKind, this.errorStatusCode))
-              .fontSize(14)
-              .lineHeight(20)
-              .fontColor($r('app.color.error_text'))
-              .textAlign(TextAlign.Center)
+          Column({ space: 16 }) {
+            Column({ space: 8 }) {
+              Text(errorMessageFor(this.errorKind, this.errorStatusCode))
+                .fontSize(15)
+                .lineHeight(22)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.error_text'))
+                .width('100%')
+              if (this.errorDetail.length > 0) {
+                Text($r('app.string.error_server_detail', this.errorDetail))
+                  .fontSize(12)
+                  .lineHeight(18)
+                  .fontColor($r('app.color.text_secondary'))
+                  .maxLines(3)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  .width('100%')
+              }
+            }
+            .width('100%')
+            .alignItems(HorizontalAlign.Start)
+            .padding(16)
+            .borderRadius(16)
+            .backgroundColor($r('app.color.error_background'))
+
             Button($r('app.string.action_retry'))
-              .height(40)
-              .fontSize(14)
+              .type(ButtonType.Normal)
+              .width('100%')
+              .height(46)
+              .fontSize(15)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.on_accent_text'))
+              .backgroundColor($r('app.color.accent'))
+              .borderRadius(12)
               .onClick(() => {
                 this.refreshSessions();
               })
@@ -270,12 +301,16 @@ export struct SessionListPage {
           .width('100%')
           .layoutWeight(1)
           .justifyContent(FlexAlign.Center)
-          .padding({ left: 24, right: 24 })
+          .padding({ left: 20, right: 20 })
         } else if (this.sessions.length === 0) {
-          Column() {
+          Column({ space: 8 }) {
+            Text($r('app.string.sessions_empty_title'))
+              .fontSize(20)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.text_primary'))
             Text($r('app.string.sessions_empty'))
               .fontSize(14)
-              .lineHeight(20)
+              .lineHeight(22)
               .fontColor($r('app.color.text_secondary'))
               .textAlign(TextAlign.Center)
           }
@@ -284,11 +319,11 @@ export struct SessionListPage {
           .justifyContent(FlexAlign.Center)
           .padding({ left: 24, right: 24 })
         } else {
-          List({ space: 10 }) {
+          List({ space: 12 }) {
             ForEach(this.sessions, (session: Session): void => {
               ListItem() {
-                Column({ space: 6 }) {
-                  Row() {
+                Column({ space: 8 }) {
+                  Row({ space: 8 }) {
                     Text(this.sessionTitle(session))
                       .fontSize(16)
                       .fontWeight(FontWeight.Medium)
@@ -297,13 +332,18 @@ export struct SessionListPage {
                       .textOverflow({ overflow: TextOverflow.Ellipsis })
                       .layoutWeight(1)
                     if (this.isSelectedSession(session)) {
-                      Text($r('app.string.selected_tag'))
-                        .fontSize(11)
-                        .fontColor($r('app.color.accent'))
-                        .padding({ left: 8, right: 8, top: 2, bottom: 2 })
-                        .borderRadius(10)
-                        .backgroundColor($r('app.color.selected_background'))
-                        .margin({ left: 8 })
+                      Row({ space: 4 }) {
+                        Row()
+                          .width(6)
+                          .height(6)
+                          .borderRadius(3)
+                          .backgroundColor($r('app.color.accent'))
+                        Text($r('app.string.selected_tag'))
+                          .fontSize(11)
+                          .fontWeight(FontWeight.Medium)
+                          .fontColor($r('app.color.accent'))
+                      }
+                      .alignItems(VerticalAlign.Center)
                     }
                   }
                   .width('100%')
@@ -313,30 +353,27 @@ export struct SessionListPage {
                     if (this.sessionTime(session).length > 0) {
                       Text(this.sessionTime(session))
                         .fontSize(12)
-                        .fontColor($r('app.color.text_secondary'))
+                        .fontColor($r('app.color.text_tertiary'))
                     }
                     Blank()
                     Text(session.id)
                       .fontSize(11)
-                      .fontColor($r('app.color.text_secondary'))
+                      .fontColor($r('app.color.text_tertiary'))
                       .maxLines(1)
                       .textOverflow({ overflow: TextOverflow.Ellipsis })
-                      .constraintSize({ maxWidth: '60%' })
+                      .constraintSize({ maxWidth: '62%' })
                   }
                   .width('100%')
                   .alignItems(VerticalAlign.Center)
                 }
                 .width('100%')
                 .alignItems(HorizontalAlign.Start)
-                .padding(14)
-                .borderRadius(12)
+                .padding(16)
+                .borderRadius(16)
                 .backgroundColor(this.isSelectedSession(session)
                   ? $r('app.color.selected_background')
                   : $r('app.color.input_background'))
-                .border({
-                  width: 1.5,
-                  color: this.isSelectedSession(session) ? $r('app.color.accent') : $r('app.color.border_default')
-                })
+                .border({ width: 1, color: $r('app.color.border_default') })
                 .onClick(() => {
                   this.onSessionTap(session);
                 })
@@ -345,21 +382,30 @@ export struct SessionListPage {
           }
           .width('100%')
           .layoutWeight(1)
+          .padding({ left: 20, right: 20 })
           .scrollBar(BarState.Off)
         }
 
-        Button($r('app.string.new_session_button'))
-          .width('100%')
-          .height(44)
-          .fontSize(16)
-          .enabled(this.projectID.length > 0 && !this.isLoading)
-          .onClick(() => {
-            this.openNewSession();
-          })
+        Column() {
+          Button($r('app.string.new_session_button'))
+            .type(ButtonType.Normal)
+            .width('100%')
+            .height(48)
+            .fontSize(15)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.on_accent_text'))
+            .backgroundColor($r('app.color.accent'))
+            .borderRadius(12)
+            .enabled(this.projectID.length > 0 && !this.isLoading)
+            .onClick(() => {
+              this.openNewSession();
+            })
+        }
+        .width('100%')
+        .padding({ left: 20, right: 20, top: 8, bottom: 16 })
       }
       .width('100%')
       .height('100%')
-      .padding(16)
       .backgroundColor($r('app.color.page_background'))
     }
     .title($r('app.string.sessions_title'))

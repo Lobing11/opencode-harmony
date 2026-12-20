@@ -16,6 +16,18 @@
     `ChatPage` 显示“正在自动重连（第 %s 次，间隔 %s 秒）…”，重连成功回读消息并清除残留错误提示
   - 真机验证：断开服务端后依次显示第 1 次（1 秒）、第 2 次（2 秒）、第 3 次（4 秒）；服务端恢复后自动连回“实时连接已建立”
   - 本地单元测试 115 → 121（新增退避序列与可重试分类用例）
+- **M5（进行中）错误分类与提示细化**
+  - `OpenCodeError` 新增 `Forbidden`（403）/ `Conflict`（409）/ `RateLimited`（429）/ `ServerUnavailable`（502–504）；
+    解析非 2xx 响应体 `{_tag,message}` 并经 `serverDetailOf` 在错误卡片中展示服务端信息（截断 200 字）
+  - `HealthCheckService`、`ErrorMessages`、`ReconnectBackoff` 与各页面同步新分类与详情；
+    `ServerConfigPage` 移除已废弃的 `getContext` 调用
+- **M5（进行中）全局 UI 打磨**
+  - 设计令牌改为中性灰画布 + 纯白表面 + 单一主色，新增 `surface_muted`、`text_tertiary`、`error_background`、
+    `success_background`、`warning_text/background`、`on_accent_text` 及对应暗色值
+  - 重构项目列表、会话列表、新建会话、服务器设置与聊天页：统一 8pt 间距、16 圆角卡片 / 12 圆角按钮与输入框、
+    连接状态点、错误/重试/完成提示卡片、工具卡片与输入区；Markdown 样式同步并完成真机截图检查
+  - 真机验证：403/409/429 错误卡片与服务端详情正确展示，重试恢复正常；各页面截图目视检查通过
+  - 本地单元测试 121 → 124（新增状态码分类、错误体解析、健康检查详情与退避可重试用例）
 
 ## [0.5.0] - 2026-12-20
 

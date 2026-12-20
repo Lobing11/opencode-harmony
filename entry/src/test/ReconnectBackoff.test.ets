@@ -70,6 +70,8 @@ export default function reconnectBackoffTest() {
       expect(isReconnectable(OpenCodeErrorKind.Server, 403)).assertFalse();
       expect(isReconnectable(OpenCodeErrorKind.Config, 0)).assertFalse();
       expect(isReconnectable(OpenCodeErrorKind.Unauthorized, 0)).assertFalse();
+      expect(isReconnectable(OpenCodeErrorKind.Forbidden, 0)).assertFalse();
+      expect(isReconnectable(OpenCodeErrorKind.Conflict, 0)).assertFalse();
     });
 
     it('reconnects on network and transient failures', 0, () => {
@@ -80,6 +82,11 @@ export default function reconnectBackoffTest() {
       expect(isReconnectable(OpenCodeErrorKind.Server, 500)).assertTrue();
       expect(isReconnectable(OpenCodeErrorKind.Server, 503)).assertTrue();
       expect(isReconnectable(OpenCodeErrorKind.Server, 429)).assertTrue();
+      expect(isReconnectable(OpenCodeErrorKind.RateLimited, 429)).assertTrue();
+      expect(isReconnectable(OpenCodeErrorKind.ServerUnavailable, 503)).assertTrue();
+      expect(isReconnectable(OpenCodeErrorKind.ServerUnavailable, 502)).assertTrue();
+      expect(isReconnectable(OpenCodeErrorKind.Forbidden, 403)).assertFalse();
+      expect(isReconnectable(OpenCodeErrorKind.Conflict, 409)).assertFalse();
     });
   });
 }

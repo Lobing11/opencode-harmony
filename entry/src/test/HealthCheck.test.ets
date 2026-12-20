@@ -72,11 +72,14 @@ export default function healthCheckTest() {
 
     it('classifies a 401 as unauthorized', 0, async () => {
       const client: FakeInfoClient = new FakeInfoClient();
-      client.error = new OpenCodeError(OpenCodeErrorKind.Unauthorized, 'HTTP 401', 401);
+      client.error = new OpenCodeError(
+        OpenCodeErrorKind.Unauthorized, 'HTTP 401', 401, 'UnauthorizedError', 'Authentication required'
+      );
       const result: HealthCheckResult = await checkWith(client);
       expect(result.isConnected).assertFalse();
       expect(result.errorKind).assertEqual(OpenCodeErrorKind.Unauthorized);
       expect(result.statusCode).assertEqual(401);
+      expect(result.serverMessage).assertEqual('Authentication required');
     });
 
     it('classifies a 400 as an invalid request', 0, async () => {

@@ -75,7 +75,8 @@ export function isReconnectable(kind: OpenCodeErrorKind, statusCode: number): bo
     return isRetryableStatus(statusCode);
   }
   if (kind === OpenCodeErrorKind.Unauthorized || kind === OpenCodeErrorKind.InvalidRequest ||
-    kind === OpenCodeErrorKind.NotFound || kind === OpenCodeErrorKind.Config) {
+    kind === OpenCodeErrorKind.NotFound || kind === OpenCodeErrorKind.Config ||
+    kind === OpenCodeErrorKind.Forbidden || kind === OpenCodeErrorKind.Conflict) {
     return false;
   }
   return true;
