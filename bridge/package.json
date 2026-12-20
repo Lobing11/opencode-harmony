@@ -1,0 +1,14 @@
+{
+  "name": "opencode-harmony-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenCode Harmony Bridge (PC companion service) — Node.js/TypeScript, zero runtime dependencies",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "node --test test/info.test.ts test/pairing.test.ts test/fs_transfers.test.ts"
+  }
+}

@@ -36,6 +36,10 @@
 *.har
 *.map
 
+# ---- Bridge 运行期数据（自签证书/私钥、配对状态、日志；不入库） ----
+/bridge/data/
+/bridge/vendor/*.map
+
 # ---- 编辑器 / 操作系统 ----
 .vscode/
 .DS_Store
