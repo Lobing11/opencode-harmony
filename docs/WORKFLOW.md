@@ -24,7 +24,7 @@
 | **M0** | 工程初始化与真机运行 | DevEco 工程骨架、签名、GitHub 仓库、文档体系 | 手机上能跑起自己写的原生应用 | ✅ 已完成 |
 | **M1** | 连接 Windows OpenCode Server | 网络层、服务器配置页、凭据安全存储、健康检查 | 手机点"测试连接"返回 200 并显示服务端版本 | ✅ 已完成 |
 | **M2** | Linux Server 兼容 | 在 Ubuntu / Kylin 上复跑同一套联调 | 不改客户端代码即可连两类服务端 | ✅ 已完成 |
-| **M3** | 项目与会话管理 | 项目列表、会话列表、新建会话、状态管理 | 新建会话后重启 App 仍在列表中 | ⬜ |
+| **M3** | 项目与会话管理 | 项目列表、会话列表、新建会话、状态管理 | 新建会话后重启 App 仍在列表中 | ✅ 已完成 |
 | **M4** | AI 聊天与实时通信 | SSE 客户端、消息发送、流式渲染、Markdown | 完整进行一次对话并逐字看到回复 | ⬜ |
 | **M5** | 安全、体验与发布 | 断线重连、错误处理、UI 打磨、真机回归 | 形成可稳定使用的 v1.0.0 | ⬜ |
 
@@ -69,11 +69,12 @@
 
 ### M3 项目与会话管理
 
-- [ ] `models/`：`Project`、`Session`、`Message` 类型（从 `GET /openapi.json` 推导，不臆造字段）
-- [ ] `services/`：项目、会话的业务方法
-- [ ] `store/`：跨页面状态（当前项目、当前会话）
-- [ ] 页面：项目列表 → 会话列表 → 新建会话
-- 验收：新建会话后完全杀掉 App 再进入，列表与选中态正确恢复。
+- [x] `models/`：`Project`、`Session`、`Message` 类型（从 `GET /openapi.json` 推导，不臆造字段）
+- [x] `services/`：`ProjectService`（`GET /api/project`）、`SessionService`（`GET /api/session?project=…&limit=50&order=desc`、`GET /api/session/{sessionID}`、`POST /api/session`）
+- [x] `store/`：`AppState` 跨页面状态（当前项目、当前会话）+ `AppStateStore`，ID 经 preferences 持久化（不缓存会话数据）
+- [x] 页面：`Navigation` 单栈，项目列表 → 会话列表 → 新建会话；服务器配置页作为设置目的地
+- [x] 选中态边界：列表只取最新 50 条，超出范围的已选会话通过 `GET /api/session/{sessionID}` 校验，仅 404 才清除选中项
+- 验收：新建会话后完全杀掉 App 再进入，列表与选中态正确恢复（真机已验证：新建 `M3 review` → 杀进程 → 冷启动直接回到会话列表且选中态保留）。
 
 ### M4 AI 聊天与实时通信（风险最高）
 
@@ -214,7 +215,7 @@ chore(release): 0.1.0 → 0.2.0
 powershell -ExecutionPolicy Bypass -File scripts\test.ps1
 ```
 
-结果文件 `entry\.test\default\intermediates\test\coverage_data\test_result.txt`，末行形如 `Tests run: 59, Failure: 0, Error: 0, Pass: 59, Ignore: 0`。**看这一行，不看 BUILD SUCCESSFUL** —— 编译通过但用例报错时，hvigor 依然是成功的。
+结果文件 `entry\.test\default\intermediates\test\coverage_data\test_result.txt`，末行形如 `Tests run: 92, Failure: 0, Error: 0, Pass: 92, Ignore: 0`。**看这一行，不看 BUILD SUCCESSFUL** —— 编译通过但用例报错时，hvigor 依然是成功的。
 
 ## 9. 服务端联调 SOP
 

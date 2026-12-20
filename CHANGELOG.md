@@ -7,6 +7,21 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-20
+
+M3 项目与会话管理：项目列表、会话列表、新建会话与选中态持久化恢复。
+
+### Added
+
+- **M3 项目与会话管理**
+  - `models/`：`Project`、`Session`、`Message` 类型，字段按 `GET /openapi.json` 定义
+  - `services/`：`ProjectService`（`GET /api/project`）、`SessionService`（`GET /api/session?project=…&limit=50&order=desc`、`GET /api/session/{sessionID}`、`POST /api/session`）
+  - `store/`：`AppState` 跨页面保存当前项目/会话；`AppStateStore` 把选中项目与会话 ID 经 preferences 持久化，重启后校验并恢复
+  - 选中态边界：列表只取最新 50 条，超出范围的已选会话通过 `GET /api/session/{sessionID}` 校验，仅 404 才清除选中项，查询失败时保守保留
+  - 页面：入口改为 `pages/HomePage` 的 `Navigation` 单栈，`ProjectListPage` → `SessionListPage` → `NewSessionPage`；`ServerConfigPage` 改为设置目的地，连接成功后可直接返回项目列表
+  - 真机验证：新建会话后完全杀掉 App 再进入，自动回到会话列表且选中态正确恢复
+  - 本地单元测试 61 → 92（新增模型、项目/会话服务、选中态存储、旧会话校验用例）
+
 ## [0.3.0] - 2026-12-20
 
 M2 Linux Server 兼容测试：同一客户端零改动连接 Windows 与银河麒麟上的 OpenCode 2.6.4。
@@ -96,7 +111,8 @@ M0 工程初始化与真机运行。
 
 - 签名配置、证书与密码不进入版本库；仓库中的 `build-profile.json5` 不包含 `signingConfigs`
 
-[Unreleased]: https://github.com/Lobing11/opencode-harmony/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/Lobing11/opencode-harmony/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/Lobing11/opencode-harmony/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Lobing11/opencode-harmony/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Lobing11/opencode-harmony/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Lobing11/opencode-harmony/releases/tag/v0.1.0

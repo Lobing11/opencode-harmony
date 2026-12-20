@@ -8,7 +8,7 @@ The phone is a client only: OpenCode Server runs on a PC and is reached over the
 - Project name: `OpenCodeHarmony` (directory); repo name `opencode-harmony`
 - Bundle name: `com.lobing.opencodeharmony`
 - Template: Empty Ability, Stage model, Application
-- Version: `0.3.0` / `versionCode 30000` — see `docs/CONVENTIONS.md` before changing it
+- Version: `0.4.0` / `versionCode 40000` — see `docs/CONVENTIONS.md` before changing it
 
 ## Environment (verified on the development machine)
 - DevEco Studio 26.0.0.851 — `D:\DevEco Studio`
@@ -59,7 +59,8 @@ HarmonyOS 7.0 ships API 26 — do not copy SDK values from 5.x/6.x tutorials.
 - Credentials go in `@ohos.security.asset` (Asset Store Kit). `preferences` is not secure storage.
 
 ## Architecture
-- UI: `pages/`, `components/`
+- UI: `pages/`, `components/`; entry `pages/HomePage` hosts a single `Navigation` stack
+  (`ProjectListPage` → `SessionListPage` → `NewSessionPage`; `ServerConfigPage` is a destination)
 - Application: `services/`, `store/`
 - API: `network/` (HTTP client, Basic auth)
 - Event: `network/` (SSE parser, incremental)

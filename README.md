@@ -2,7 +2,7 @@
 
 > HarmonyOS 7（API 26）原生 OpenCode 客户端 —— 用手机连上电脑上的 OpenCode Server，随时看项目、管会话、和 AI 编程助手对话。
 
-**当前版本 `0.3.0`** · 阶段 **M2 完成**（Linux Server 兼容测试通过，详见 `docs/LINUX_COMPAT.md`）· 状态：开发中
+**当前版本 `0.4.0`** · 阶段 **M3 完成**（项目列表、会话列表、新建会话与选中态恢复已真机验证）· 状态：开发中
 
 ## 这是什么
 
@@ -27,6 +27,8 @@
 
 **M2 已完成并真机验证**：同一份 HAP 零改动连接银河麒麟桌面 V10 SP1（aarch64）上的 OpenCode Server 2.6.4；Windows 与麒麟端 `/openapi.json` SHA-256 完全一致，F03 真机连接与杀进程冷启动自动重连通过，F04–F06 接口响应结构对照一致。详见 `docs/LINUX_COMPAT.md`。
 
+**M3 已完成并真机验证**：项目列表（`GET /api/project`）→ 会话列表（`GET /api/session?project=…`）→ 新建会话（`POST /api/session`），当前项目与会话 ID 存入 preferences；实测新建会话后完全杀进程再进入，自动回到会话列表并恢复选中态；超出最新 50 条的已选会话会经 `GET /api/session/{sessionID}` 校验，仅 404 才清除。入口改为 `pages/HomePage` 的 `Navigation` 单栈，服务器配置页变为设置页。M3 里程碑已于 `0.4.0` 发布。
+
 <img src="docs/assets/m0-hello.png" alt="M0 真机运行" width="240">
 
 ## 功能范围（v1）
@@ -36,9 +38,9 @@
 | F01 | 服务器配置 | 输入电脑 IP、端口和密码 | ✅ |
 | F02 | 身份认证 | HTTP Basic Auth（用户名固定 `opencode`） | ⬜ |
 | F03 | 健康检查 | `GET /api/info` 判断连通与版本 | ✅ |
-| F04 | 项目列表 | 列出服务端可见的项目 | ⬜ |
-| F05 | 会话列表 | 查看已有会话 | ⬜ |
-| F06 | 创建会话 | 新建 AI 对话 | ⬜ |
+| F04 | 项目列表 | 列出服务端可见的项目 | ✅ |
+| F05 | 会话列表 | 查看已有会话 | ✅ |
+| F06 | 创建会话 | 新建 AI 对话 | ✅ |
 | F07 | 发送消息 | `POST /api/session/{id}/prompt` | ⬜ |
 | F08 | 实时响应 | SSE 接收增量输出 | ⬜ |
 | F09 | 内容渲染 | Markdown、代码块 | ⬜ |
@@ -76,7 +78,7 @@ powershell -ExecutionPolicy Bypass -File scripts/build.ps1
 powershell -ExecutionPolicy Bypass -File scripts\test.ps1
 ```
 
-脚本会读结果文件判定成败，末行应形如 `Tests run: 61, Failure: 0, Error: 0, Pass: 61, Ignore: 0`。
+脚本会读结果文件判定成败，末行应形如 `Tests run: 92, Failure: 0, Error: 0, Pass: 92, Ignore: 0`。
 注意 `hvigor` 在用例失败时依然报 `BUILD SUCCESSFUL`，别只看构建结论。
 
 ### 3. 装到手机
