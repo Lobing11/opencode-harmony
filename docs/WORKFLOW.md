@@ -25,7 +25,7 @@
 | **M1** | 连接 Windows OpenCode Server | 网络层、服务器配置页、凭据安全存储、健康检查 | 手机点"测试连接"返回 200 并显示服务端版本 | ✅ 已完成 |
 | **M2** | Linux Server 兼容 | 在 Ubuntu / Kylin 上复跑同一套联调 | 不改客户端代码即可连两类服务端 | ✅ 已完成 |
 | **M3** | 项目与会话管理 | 项目列表、会话列表、新建会话、状态管理 | 新建会话后重启 App 仍在列表中 | ✅ 已完成 |
-| **M4** | AI 聊天与实时通信 | SSE 客户端、消息发送、流式渲染、Markdown | 完整进行一次对话并逐字看到回复 | ⬜ |
+| **M4** | AI 聊天与实时通信 | SSE 客户端、消息发送、流式渲染、Markdown | 完整进行一次对话并逐字看到回复 | ✅ 已完成 |
 | **M5** | 安全、体验与发布 | 断线重连、错误处理、UI 打磨、真机回归 | 形成可稳定使用的 v1.0.0 | ⬜ |
 
 阶段推进有两条硬规则：
@@ -78,11 +78,11 @@
 
 ### M4 AI 聊天与实时通信（风险最高）
 
-- [ ] SSE 客户端：`requestInStream` + `dataReceive`，自维护 buffer，按事件分隔符切帧，UTF-8 增量解码
-- [ ] `POST /api/session/{id}/prompt`（**入队即返回**，回复从 `/api/event` 收）
-- [ ] 消息列表 + 流式气泡（打字机效果由增量事件驱动，不做假动画）
-- [ ] Markdown 与代码块渲染 —— **选型在 M4 第 1 天定，不拖到中途**
-- [ ] 错误事件、工具状态事件、完成事件的呈现
+- [x] SSE 客户端：`requestInStream` + `dataReceive`，自维护 buffer，按事件分隔符切帧，UTF-8 增量解码（`decodeToString` 流式）
+- [x] `POST /api/session/{id}/prompt`（**入队即返回**，回复从 `/api/event` 收）
+- [x] 消息列表 + 流式气泡（打字机效果由增量事件驱动，不做假动画）；真机实测同一回复 276 → 490 → 670 → 690 字逐步增长（SSE 41 个 delta / 5.8 秒）
+- [x] Markdown 与代码块渲染：ArkWeb + 本地打包 markdown-it 14.1.0（rawfile，CSP 仅本地资源）；代码块语言标签/横向滚动/复制按钮，暗色适配；高度回传驱动气泡自适应
+- [x] 错误事件、工具状态事件、完成事件的呈现：工具卡片（流式 `session.tool.*` + 历史 tool part）、完成摘要（结束原因/tokens）、结构化错误（类型/HTTP 状态/重试建议/响应体）、中断原因、重试提示
 - 验收：发一条消息能逐字看到回复；断流时界面给出明确状态，不卡死在"生成中"。
 
 ### M5 安全、体验与发布
@@ -215,7 +215,7 @@ chore(release): 0.1.0 → 0.2.0
 powershell -ExecutionPolicy Bypass -File scripts\test.ps1
 ```
 
-结果文件 `entry\.test\default\intermediates\test\coverage_data\test_result.txt`，末行形如 `Tests run: 92, Failure: 0, Error: 0, Pass: 92, Ignore: 0`。**看这一行，不看 BUILD SUCCESSFUL** —— 编译通过但用例报错时，hvigor 依然是成功的。
+结果文件 `entry\.test\default\intermediates\test\coverage_data\test_result.txt`，末行形如 `Tests run: 115, Failure: 0, Error: 0, Pass: 115, Ignore: 0`。**看这一行，不看 BUILD SUCCESSFUL** —— 编译通过但用例报错时，hvigor 依然是成功的。
 
 ## 9. 服务端联调 SOP
 
@@ -264,7 +264,7 @@ $HDC = "D:\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe"
 | OpenCode `/api/*` 标注 Experimental，升级即可能不兼容 | 客户端整体失效 | 服务端锁版本；客户端 API 调用集中在一层，升级只改这一层 | 每次升级 OpenCode |
 | SSE 分帧（chunk 与帧不对齐、UTF-8 跨包截断） | 乱码、丢字、半帧 JSON 崩溃 | 自维护 buffer + 增量解码；用固定帧样例做单元测试 | M4 开工前 |
 | Markdown 渲染无官方 ArkUI 组件 | M4 工期风险 | 第 1 天定方案（ArkWeb + markdown-it 优先） | M4 第 1 天 |
-| ArkWeb 的明文策略独立于 Network Kit（API 20 起默认禁止） | M4 若用 Web 组件渲染 Markdown 会失败 | 到 M4 时加 `component-config` 并实测 | M4 第 1 天 |
+| ArkWeb 的明文策略独立于 Network Kit | 与 `base-config` 互不影响（实测 API 26 即使 `base-config=false`，ArkWeb 内 `http://` 仍放行；猜测的 `component-config` 无效） | Markdown 仅加载本地 rawfile 资源并用 CSP 阻断远程资源；不依赖 `component-config` | M4 第 1 天已实测 |
 | PC 的局域网 IP 会变 | 用户改配置才能连 | 地址是用户设置项，不在代码里写死 | M1-3 |
 | 手机若非 HarmonyOS 7 / API 26 | 装不上 | 先确认系统版本；本机只有一套 API 26 SDK | M0 收尾 |
 | 本机 CLI 构建受沙箱/npm 网络限制 | 无法在自动化里跑 CI | 构建交 DevEco 或本机终端；GitHub Actions 不做 HarmonyOS 编译 | 持续 |

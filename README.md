@@ -2,7 +2,7 @@
 
 > HarmonyOS 7（API 26）原生 OpenCode 客户端 —— 用手机连上电脑上的 OpenCode Server，随时看项目、管会话、和 AI 编程助手对话。
 
-**当前版本 `0.4.0`** · 阶段 **M3 完成**（项目列表、会话列表、新建会话与选中态恢复已真机验证）· 状态：开发中
+**当前版本 `0.5.0`** · 阶段 **M4 完成**（SSE 流式对话、Markdown/代码块、工具与错误/完成状态展示已真机验证）· 状态：开发中
 
 ## 这是什么
 
@@ -29,6 +29,8 @@
 
 **M3 已完成并真机验证**：项目列表（`GET /api/project`）→ 会话列表（`GET /api/session?project=…`）→ 新建会话（`POST /api/session`），当前项目与会话 ID 存入 preferences；实测新建会话后完全杀进程再进入，自动回到会话列表并恢复选中态；超出最新 50 条的已选会话会经 `GET /api/session/{sessionID}` 校验，仅 404 才清除。入口改为 `pages/HomePage` 的 `Navigation` 单栈，服务器配置页变为设置页。M3 里程碑已于 `0.4.0` 发布。
 
+**M4 已完成并真机验证**：`SseParser` / `EventStreamClient` 订阅 `GET /api/event`，`ChatService` 提供消息历史、`POST prompt` 与事件流；`ChatPage` 支持逐字流式回复、断流错误与重连、工具调用卡片（流式事件 + 历史 tool part）、完成摘要（tokens/结束原因）、结构化错误与中断原因展示。已完成消息通过 ArkWeb + 本地 markdown-it 渲染 Markdown，代码块带语言标签与复制按钮，CSP 仅允许本地资源。真机实测回复按增量事件逐字增长（276 → 490 → 670 → 690 字，SSE 41 个 delta / 5.8 秒），中断/失败/完成状态与 Markdown 表格/列表/代码块渲染均通过。M4 里程碑已于 `0.5.0` 发布。
+
 <img src="docs/assets/m0-hello.png" alt="M0 真机运行" width="240">
 
 ## 功能范围（v1）
@@ -41,9 +43,9 @@
 | F04 | 项目列表 | 列出服务端可见的项目 | ✅ |
 | F05 | 会话列表 | 查看已有会话 | ✅ |
 | F06 | 创建会话 | 新建 AI 对话 | ✅ |
-| F07 | 发送消息 | `POST /api/session/{id}/prompt` | ⬜ |
-| F08 | 实时响应 | SSE 接收增量输出 | ⬜ |
-| F09 | 内容渲染 | Markdown、代码块 | ⬜ |
+| F07 | 发送消息 | `POST /api/session/{id}/prompt` | ✅ |
+| F08 | 实时响应 | SSE 接收增量输出 | ✅ |
+| F09 | 内容渲染 | Markdown、代码块 | ✅ |
 | F10 | 本地安全 | 凭据存入 Asset Store Kit | ✅ |
 
 v1 明确排除：终端、文件浏览、Git Diff、工具审批、MCP、语音。
@@ -78,7 +80,7 @@ powershell -ExecutionPolicy Bypass -File scripts/build.ps1
 powershell -ExecutionPolicy Bypass -File scripts\test.ps1
 ```
 
-脚本会读结果文件判定成败，末行应形如 `Tests run: 92, Failure: 0, Error: 0, Pass: 92, Ignore: 0`。
+脚本会读结果文件判定成败，末行应形如 `Tests run: 115, Failure: 0, Error: 0, Pass: 115, Ignore: 0`。
 注意 `hvigor` 在用例失败时依然报 `BUILD SUCCESSFUL`，别只看构建结论。
 
 ### 3. 装到手机

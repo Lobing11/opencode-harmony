@@ -8,7 +8,7 @@ The phone is a client only: OpenCode Server runs on a PC and is reached over the
 - Project name: `OpenCodeHarmony` (directory); repo name `opencode-harmony`
 - Bundle name: `com.lobing.opencodeharmony`
 - Template: Empty Ability, Stage model, Application
-- Version: `0.4.0` / `versionCode 40000` — see `docs/CONVENTIONS.md` before changing it
+- Version: `0.5.0` / `versionCode 50000` — see `docs/CONVENTIONS.md` before changing it
 
 ## Environment (verified on the development machine)
 - DevEco Studio 26.0.0.851 — `D:\DevEco Studio`
@@ -34,13 +34,27 @@ HarmonyOS 7.0 ships API 26 — do not copy SDK values from 5.x/6.x tutorials.
   paginated `{ data, cursor }` object.
 - Core routes: `GET /api/info`, `GET /api/project`, `GET /api/session`,
   `POST /api/session/{id}/prompt`, `GET /api/event` (SSE).
-- `prompt` returns as soon as the message is queued. The answer arrives on `/api/event`.
+- `prompt` returns as soon as the message is queued (`{ data: Session.Inbox.User }`). The answer arrives on `/api/event`.
+- `GET /api/event` (2.6.4, verified on device): frames are `data: <json V2Event>` separated by blank lines,
+  plus `: heartbeat` comments; the event name is the JSON `type` (no SSE `event:` line). The `types` query does
+  not accept comma lists; events are server-wide, filter by `data.sessionID`.
+  Text: `session.text.started/delta/ended` (`data.assistantMessageID`, `ordinal`, `delta`/`text`);
+  completion: `session.execution.succeeded/failed/interrupted` (`failed` carries `data.error.message`).
+  `session.text.ended` ends one text part, not the execution. Persisted messages appear in
+  `GET /api/session/{id}/message` (`order=desc` is newest first; reverse for display); refresh after execution ends.
 
 ## Platform gotchas (verified against SDK 26)
 - HTTP uses `@ohos.net.http`; the app needs `ohos.permission.INTERNET`.
-- SSE uses `HttpRequest.requestInStream()` plus `on('dataReceive')`.
+- ArkWeb spike (verified on device, API 26): `Web({ src: $rawfile('.../index.html') })` loads local
+  relative CSS/JS under `resource:/RAWFILE/...`; `javaScriptAccess(true)` plus the attribute form of
+  `javaScriptProxy` lets JS call ArkTS methods; `controller.runJavaScript()` returns `Promise<string>`
+  (result is a JSON-quoted string, e.g. `"hello"`) after `onPageEnd`; JS
+  `document.documentElement.scrollHeight` equals ArkTS vp and can drive component height through a
+  proxy callback. `fileAccess(false)` and `domStorageAccess(false)` are sufficient for local content.
+- SSE uses `HttpRequest.requestInStream()` plus `on('dataReceive')`, `readTimeout: 0` (no timeout per API 26 docs).
   Chunks arrive as `ArrayBuffer`s that do not line up with SSE frames: keep a buffer,
-  split on the event delimiter, and decode UTF-8 incrementally.
+  split on the event delimiter, and decode UTF-8 incrementally with
+  `util.TextDecoder.decodeToString(bytes, { stream: true/false })` (`decodeWithStream` is deprecated since API 12).
 - Cleartext HTTP is **allowed by default** for `@ohos.net.http` on this device. Measured on
   HarmonyOS 7.0 / API 26: an unauthenticated `GET http://<PC-IP>:4096/api/info` returned 401
   with no network config at all. The config below is committed so the policy is explicit
@@ -53,9 +67,15 @@ HarmonyOS 7.0 ships API 26 — do not copy SDK values from 5.x/6.x tutorials.
 - The allow is global (`base-config`) on purpose: the PC address is a user setting and cannot
   be known at build time, so a `domain-config` allowlist is impossible. Revisit only if the
   app ever talks to a fixed set of hosts.
-- ArkWeb keeps its own cleartext policy (default-deny since API 20) and is **not** covered by
-  `base-config`. If M4 renders Markdown in a Web component that loads `http://` resources,
-  add a `component-config` entry for it.
+- ArkWeb keeps its own cleartext policy and is **not** covered by `base-config`: measured on
+  HarmonyOS 7.0 / API 26 with `base-config.cleartextTrafficPermitted: false`, native `@ohos.net.http`
+  fails with `2300997` while `fetch`/`Image` from a rawfile `Web` page to `http://<PC-IP>:4096`
+  still succeed. A `component-config` entry `{ "name": "ArkWeb", "cleartextTrafficPermitted": false }`
+  had no effect in this test (format/behavior not confirmed) — do not rely on it. Local `$rawfile`
+  HTML/CSS/JS loads with no network config. Markdown rendering (`components/MarkdownView.ets` +
+  `resources/rawfile/markdown/`, markdown-it 14.1.0 MIT, `html:false`) uses a CSP of
+  `default-src 'none'` with local script/style and `img-src data:` so remote resources are blocked;
+  JS reports `scrollHeight` (vp) through `javaScriptProxy` and ArkTS sets the Web height.
 - Credentials go in `@ohos.security.asset` (Asset Store Kit). `preferences` is not secure storage.
 
 ## Architecture

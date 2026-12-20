@@ -7,6 +7,34 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-20
+
+M4 AI 聊天与实时通信：SSE 流式订阅、消息发送、逐字输出、Markdown/代码块与工具/错误/完成状态展示。
+
+### Added
+
+- **M4 AI 聊天与实时通信**
+  - `network/SseParser`：增量 SSE 分帧（`\n` / `\r\n` / `\r`、多行 `data:`、注释心跳、跨 chunk 边界）
+  - `network/EventStreamClient`：`requestInStream` + `dataReceive`，UTF-8 增量解码（`decodeToString`），
+    `readTimeout: 0` 长连接；`stop()` 后不再回调；HTTP 状态/传输错误归类为 `OpenCodeError`
+  - `services/ChatService`：`GET /api/session/{id}/message?order=desc&limit=50`（反转为时间顺序）、
+    `POST /api/session/{id}/prompt`、`GET /api/event` 订阅；`models/ServerEvent` 与 prompt 响应类型
+  - `pages/ChatPage`：从会话列表点击会话进入；历史消息 + 流式气泡，`session.text.started/delta/ended` 驱动逐字更新；
+    `session.execution.*` 结束并回读消息；断流显示错误与“重连”，不卡在“生成中”；列表自动滚到底部
+  - **Markdown 与代码块渲染** `components/MarkdownView.ets`、`resources/rawfile/markdown/`
+    - ArkWeb 加载本地 rawfile 页面 + 本地打包 markdown-it 14.1.0（MIT，`html:false`），CSP 仅允许本地资源（`img-src data:`）
+    - 代码块带语言标签、横向滚动与复制按钮（`javaScriptProxy` → 剪贴板 + Toast）；链接经桥接交系统浏览器打开
+    - JS 回传 `scrollHeight` 驱动 Web 高度自适应，高度变化后自动滚动到底；暗色模式 CSS 适配
+    - 流式期间保持原生文本气泡，执行结束后刷新为 Markdown 气泡
+  - **工具/错误/完成状态展示**：`session.tool.input.started/called/success/failed` 驱动工具卡片，历史消息 tool part 同样呈现；
+    完成摘要（回复已完成、结束原因警告、输入/输出 tokens）；`session.step.failed/retry.scheduled` 重试提示；
+    `session.execution.failed` 展示类型/HTTP 状态/重试建议/响应体；`session.execution.interrupted` 区分
+    user/shutdown/superseded/inactivity 中断原因
+  - 真机验证：同一回复分次快照 276 → 490 → 670 → 690 字增长（SSE 41 个 delta，跨度 5.8 秒）；
+    生成中途停止服务端后显示连接错误与“重连”，重启服务后恢复“实时连接已建立”；工具成功/失败卡片、
+    完成摘要、中断提示、Markdown 标题/粗斜体/列表/表格/代码块与复制按钮均验证通过
+  - 本地单元测试 92 → 115（新增 SSE 解析、事件解析、ChatService、工具 part 用例）
+
 ## [0.4.0] - 2026-12-20
 
 M3 项目与会话管理：项目列表、会话列表、新建会话与选中态持久化恢复。
@@ -111,7 +139,8 @@ M0 工程初始化与真机运行。
 
 - 签名配置、证书与密码不进入版本库；仓库中的 `build-profile.json5` 不包含 `signingConfigs`
 
-[Unreleased]: https://github.com/Lobing11/opencode-harmony/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/Lobing11/opencode-harmony/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/Lobing11/opencode-harmony/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Lobing11/opencode-harmony/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Lobing11/opencode-harmony/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Lobing11/opencode-harmony/releases/tag/v0.2.0
