@@ -3,6 +3,7 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { buildRequestHeaders } from './BasicAuth';
 import { buildRequestUrl, DEFAULT_PORT, normalizeBaseUrl } from './ServerAddress';
 import { kindForHttpCode, kindForStatus, OpenCodeError, OpenCodeErrorKind } from './OpenCodeError';
+import { EventStreamClient, EventStreamConnection } from './EventStreamClient';
 
 /**
  * Connection settings for one OpenCode Server. Every field is user supplied
@@ -63,6 +64,16 @@ export class OpenCodeClient {
 
   async postJson<T>(path: string, body: string): Promise<T> {
     return this.requestJson<T>(http.RequestMethod.POST, path, body);
+  }
+
+  /**
+   * Opens a long-lived SSE stream (e.g. `/api/event`) with the same base URL
+   * and Basic credentials. The caller owns the returned connection's lifetime
+   * (start/stop) and always stops it when the consumer goes away.
+   */
+  openEventStream(path: string): EventStreamConnection {
+    const url: string = buildRequestUrl(this.baseUrl, path);
+    return new EventStreamClient(url, this.headers, this.connectTimeoutMs);
   }
 
   private async requestJson<T>(method: http.RequestMethod, path: string, body: string): Promise<T> {

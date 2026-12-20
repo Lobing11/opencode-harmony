@@ -10,6 +10,7 @@ import { AppState, getAppState } from '../store/AppState';
 import { AppStateStore } from '../store/AppStateStore';
 import { errorMessageFor } from '../utils/ErrorMessages';
 import { formatSessionTime } from '../utils/DateTime';
+import { ChatPageParams } from './ChatPage';
 
 export interface SessionListParams {
   projectID: string;
@@ -162,15 +163,19 @@ export struct SessionListPage {
 
   private async onSessionTap(session: Session): Promise<void> {
     const store: AppStateStore | undefined = this.selectionStore;
-    if (store === undefined) {
-      return;
+    if (store !== undefined) {
+      try {
+        await store.selectSession(session.id);
+        this.selectionSaveFailed = false;
+      } catch (error) {
+        this.selectionSaveFailed = true;
+      }
     }
-    try {
-      await store.selectSession(session.id);
-      this.selectionSaveFailed = false;
-    } catch (error) {
-      this.selectionSaveFailed = true;
-    }
+    const params: ChatPageParams = {
+      sessionID: session.id,
+      sessionTitle: sessionDisplayTitle(session)
+    };
+    this.pathStack.pushPathByName('ChatPage', params);
   }
 
   private openNewSession(): void {

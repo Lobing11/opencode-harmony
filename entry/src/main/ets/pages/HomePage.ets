@@ -2,6 +2,7 @@ import { ProjectListPage } from './ProjectListPage';
 import { SessionListPage } from './SessionListPage';
 import { NewSessionPage } from './NewSessionPage';
 import { ServerConfigPage } from './ServerConfigPage';
+import { ChatPage } from './ChatPage';
 
 /**
  * Application shell (M3): a single Navigation stack. The project list is the
@@ -35,6 +36,8 @@ struct HomePage {
       NewSessionPage()
     } else if (name === 'ServerConfigPage') {
       ServerConfigPage()
+    } else if (name === 'ChatPage') {
+      ChatPage()
     }
   }
 

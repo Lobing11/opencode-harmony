@@ -6,6 +6,9 @@ import modelsTest from './Models.test';
 import projectServiceTest from './ProjectService.test';
 import sessionServiceTest from './SessionService.test';
 import appStateStoreTest from './AppStateStore.test';
+import sseParserTest from './SseParser.test';
+import serverEventTest from './ServerEvent.test';
+import chatServiceTest from './ChatService.test';
 
 export default function testsuite() {
   localUnitTest();
@@ -16,4 +19,7 @@ export default function testsuite() {
   projectServiceTest();
   sessionServiceTest();
   appStateStoreTest();
+  sseParserTest();
+  serverEventTest();
+  chatServiceTest();
 }

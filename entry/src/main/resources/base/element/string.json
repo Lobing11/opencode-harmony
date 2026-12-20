@@ -259,6 +259,162 @@
     {
       "name": "status_unknown_error_generic",
       "value": "操作失败，请稍后重试"
+    },
+    {
+      "name": "chat_title",
+      "value": "聊天"
+    },
+    {
+      "name": "chat_input_placeholder",
+      "value": "输入消息…"
+    },
+    {
+      "name": "chat_send_button",
+      "value": "发送"
+    },
+    {
+      "name": "chat_empty_messages",
+      "value": "还没有消息，发送第一条消息开始对话。"
+    },
+    {
+      "name": "loading_messages",
+      "value": "正在加载消息…"
+    },
+    {
+      "name": "chat_stream_connecting",
+      "value": "正在连接实时事件…"
+    },
+    {
+      "name": "chat_stream_connected",
+      "value": "实时连接已建立"
+    },
+    {
+      "name": "chat_stream_disconnected",
+      "value": "实时连接已断开，回复可能不完整"
+    },
+    {
+      "name": "chat_reconnect_button",
+      "value": "重连"
+    },
+    {
+      "name": "chat_generating",
+      "value": "正在生成回复…"
+    },
+    {
+      "name": "chat_thinking",
+      "value": "正在思考…"
+    },
+    {
+      "name": "chat_generation_failed",
+      "value": "生成失败"
+    },
+    {
+      "name": "chat_generation_failed_with_message",
+      "value": "生成失败：%s"
+    },
+    {
+      "name": "chat_generation_interrupted",
+      "value": "已中断生成"
+    },
+    {
+      "name": "md_code_copy",
+      "value": "复制"
+    },
+    {
+      "name": "md_code_copied",
+      "value": "已复制"
+    },
+    {
+      "name": "md_code_label",
+      "value": "代码"
+    },
+    {
+      "name": "md_copy_failed",
+      "value": "复制失败"
+    },
+    {
+      "name": "md_open_link_failed",
+      "value": "无法打开链接"
+    },
+    {
+      "name": "chat_tool_generic",
+      "value": "工具"
+    },
+    {
+      "name": "chat_tool_running",
+      "value": "调用中…"
+    },
+    {
+      "name": "chat_tool_completed",
+      "value": "已完成"
+    },
+    {
+      "name": "chat_tool_error",
+      "value": "失败"
+    },
+    {
+      "name": "chat_tool_streaming",
+      "value": "准备中…"
+    },
+    {
+      "name": "chat_tool_failed_default",
+      "value": "工具执行失败"
+    },
+    {
+      "name": "chat_completion_succeeded",
+      "value": "回复已完成"
+    },
+    {
+      "name": "chat_completion_tokens",
+      "value": "输入 %s · 输出 %s tokens"
+    },
+    {
+      "name": "chat_finish_length",
+      "value": "回复达到长度上限，可能不完整"
+    },
+    {
+      "name": "chat_finish_content_filter",
+      "value": "回复被内容过滤中断"
+    },
+    {
+      "name": "chat_error_type",
+      "value": "错误类型：%s"
+    },
+    {
+      "name": "chat_error_type_status",
+      "value": "错误类型：%s · HTTP %s"
+    },
+    {
+      "name": "chat_error_retry_after",
+      "value": "建议 %s 秒后重试"
+    },
+    {
+      "name": "chat_error_body",
+      "value": "响应内容：%s"
+    },
+    {
+      "name": "chat_interrupted_user",
+      "value": "已中断生成（用户中断）"
+    },
+    {
+      "name": "chat_interrupted_shutdown",
+      "value": "已中断生成（服务端停止）"
+    },
+    {
+      "name": "chat_interrupted_superseded",
+      "value": "已中断生成（被新请求取代）"
+    },
+    {
+      "name": "chat_interrupted_inactivity",
+      "value": "已中断生成（长时间无响应）"
+    },
+    {
+      "name": "chat_interrupted_generic",
+      "value": "已中断生成"
+    },
+    {
+      "name": "chat_retry_notice",
+      "value": "请求失败，正在第 %s 次重试"
     }
   ]
 }

@@ -1,6 +1,7 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { Project, projectDisplayName } from '../main/ets/models/Project';
 import { Session, sessionDisplayTitle } from '../main/ets/models/Session';
+import { AssistantMessage, assistantToolParts } from '../main/ets/models/Message';
 import { formatSessionTime } from '../main/ets/utils/DateTime';
 
 function sampleProject(canonical: string): Project {
@@ -46,6 +47,25 @@ export default function modelsTest() {
       expect(sessionDisplayTitle(sampleSession('  My Chat  '))).assertEqual('My Chat');
       expect(sessionDisplayTitle(sampleSession('   '))).assertEqual('');
       expect(sessionDisplayTitle(sampleSession(undefined))).assertEqual('');
+    });
+
+    it('extracts tool parts from assistant content in order', 0, () => {
+      const assistant: AssistantMessage = {
+        id: 'msg_tools',
+        type: 'assistant',
+        time: { created: 1 },
+        agent: 'build',
+        model: { id: 'm', providerID: 'p' },
+        content: [
+          { type: 'tool', id: 'tool_1', name: 'read', state: { status: 'completed', input: {}, content: [] }, time: { created: 1 } },
+          { type: 'text', text: 'answer' },
+          { type: 'tool', id: 'tool_2', name: 'bash', state: { status: 'running', input: {}, metadata: {} }, time: { created: 2 } }
+        ]
+      };
+      const tools = assistantToolParts(assistant);
+      expect(tools.length).assertEqual(2);
+      expect(tools[0].id).assertEqual('tool_1');
+      expect(tools[1].name).assertEqual('bash');
     });
 
     it('formats valid timestamps and ignores empty values', 0, () => {
