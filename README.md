@@ -33,6 +33,8 @@
 
 **M5 已完成并真机验证**：SSE 断线自动重连（指数退避）、错误分类与服务端错误体展示、全局 UI 打磨（统一中性色设计令牌与浅/深色主题、重构项目/会话/新建/聊天/配置页面的卡片、按钮、输入框与状态提示，并同步 Markdown 样式）。`codelinter` 全量检查清零（0 缺陷）；Nova 真机回归（冷启动、杀进程、锁屏恢复、切换网络）通过；30 分钟连续稳定性验收通过（72 轮、0 崩溃、0 凭据日志泄漏）。M5 里程碑已发布为 `v1.0.0`。
 
+**下一阶段（V1.1 → V2.0）**：已确认采用 PC Bridge 伴随服务，按 6/6/8/10 周估算基线推进（实际进度不固定，随时可从任务板继续）；Linux 首版支持银河麒麟桌面 V10 SP1；V1.1 新增“关于”页（软件与开发者介绍、GitHub 仓库链接、检查更新）。路线图、技术方案、V1.1 六周任务板与接力工作流见 [docs/ROADMAP.md](./docs/ROADMAP.md)。
+
 <img src="docs/assets/m0-hello.png" alt="M0 真机运行" width="240">
 
 ## 功能范围（v1）
@@ -135,7 +137,13 @@ OpenCodeHarmony/
 │       └── resources/
 ├── docs/
 │   ├── WORKFLOW.md               # 开发工作流程（阶段、循环、门禁、风险）
+│   ├── ROADMAP.md                # 下一阶段路线图与 V1.1 任务板（V1.1 → V2.0）
+│   ├── PRD_V1.1.md               # V1.1 产品需求与交互流程（冻结）
+│   ├── POC_V1.1.md               # Sprint 1 鸿蒙能力 PoC 结论与实测数据
+│   ├── GOAL_TEMPLATE.md          # 接力执行的 Goal 模板与 Hook 门禁说明
 │   └── CONVENTIONS.md            # 命名与版本规范
+├── .minimax/
+│   └── hooks.json                # 项目级 Hook 门禁（提交前同步任务板、收工自检）
 ├── scripts/
 │   ├── build.ps1                 # 本地构建
 │   ├── test.ps1                  # 本地单元测试（宿主机运行，不需要手机）
@@ -152,6 +160,10 @@ OpenCodeHarmony/
 | 文档 | 内容 |
 |---|---|
 | [docs/WORKFLOW.md](./docs/WORKFLOW.md) | 里程碑 M0–M5、日循环、分支与提交、发布流程、风险登记 |
+| [docs/ROADMAP.md](./docs/ROADMAP.md) | 下一阶段（V1.1 → V2.0）目标、路线图、V1.1 六周任务板、技术方案与接力工作流 |
+| [docs/PRD_V1.1.md](./docs/PRD_V1.1.md) | V1.1 产品需求与交互流程（冻结）：设备列表、配对、传输中心、系统入口、关于页与检查更新 |
+| [docs/POC_V1.1.md](./docs/POC_V1.1.md) | Sprint 1 鸿蒙能力 PoC：Picker 选文件流式复制、100MB 内存实测、重启后 URI 权限结论 |
+| [docs/GOAL_TEMPLATE.md](./docs/GOAL_TEMPLATE.md) | 接力执行的 Goal（目标）模板与 Hook 门禁说明：三套模板、默认边界、自检清单 |
 | [docs/CONVENTIONS.md](./docs/CONVENTIONS.md) | 项目名称族、版本号公式、代码与资源命名 |
 | [AGENTS.md](./AGENTS.md) | SDK 版本、服务端契约、平台坑位、开发规则（AI 协作必读） |
 | [CHANGELOG.md](./CHANGELOG.md) | 版本变更记录 |

@@ -77,6 +77,30 @@ HarmonyOS 7.0 ships API 26 — do not copy SDK values from 5.x/6.x tutorials.
   `default-src 'none'` with local script/style and `img-src data:` so remote resources are blocked;
   JS reports `scrollHeight` (vp) through `javaScriptProxy` and ArkTS sets the Web height.
 - Credentials go in `@ohos.security.asset` (Asset Store Kit). `preferences` is not secure storage.
+- File pickers (verified on device API 26, nova 14 Ultra, `docs/POC_V1.1.md`):
+  `DocumentViewPicker(context).select()` returns `file://docs/storage/Users/currentUser/...` (percent-encoded)
+  with a temporary read-only grant: still readable after background→foreground in the same process, but
+  `aa force-stop` + cold start fails with `13900001 Operation not permitted`. `PhotoViewPicker().select()` returns
+  `file://media/Photo/...` which stayed readable after restart on this device. Neither needs a storage permission.
+  Never persist a picker URI as a durable source: stream the picked file into the sandbox immediately (1 MiB
+  `readSync`/`writeSync` chunks with `{ length }`, hash with `cryptoFramework.createMd('SHA256')`; PSS via
+  `hidebug.getPss()` in KB; yield to the UI loop between chunks).
+- Share Kit target app (verified API 26, `docs/POC_V1.1.md`): `EntryAbility` registers a second skill
+  `actions: ["ohos.want.action.sendData"]` whose `uris` use `scheme: "file"`, `utd`, and `maxFileSupported`.
+  Declaring `general.object` is required for Files app shares of arbitrary files (e.g. `.bin`); `general.file`
+  plus `general.image` alone was not shown for `.bin` shares. Handle the Want in `onCreate`/`onNewWant`:
+  `systemShare.getSharedData(want)` (Share Kit) returns records with `utd`/`uri`/`title`/`content`; copy each
+  `uri` into the sandbox immediately and verify SHA-256. Save to user files: `DocumentViewPicker(context).save(
+  { newFileNames })` returns `file://docs/...` URIs; open `READ_WRITE | TRUNC`, stream chunks, then hash the URI
+  back. No extra storage/album permission needed for either flow.
+- Network PoC (verified API 26, `docs/POC_V1.1.md`): `http.createHttp().requestInStream()` delivers
+  `ArrayBuffer` chunks via `on('dataReceive')`; `destroy()` cancels and the awaited promise rejects with `2300023`
+  (treat as intentional cancel). Default TLS rejects a self-signed server with `2300060`, but
+  `HttpRequestOptions.caPath` pointing at a sandbox PEM (self-signed cert with `CA:TRUE` and SAN IP/DNS) succeeds;
+  `caData`, `certificatePinning` (publicKeyHash + SHA-256) and `remoteValidation` also exist. `webSocket` works on
+  `ws://` (close code 1000); `WebSocketRequestOptions.caPath` exists for `wss://` (not separately tested yet).
+  For local tests `hdc rport tcp:4210 tcp:4210` maps device loopback to the host; `scripts/poc/v1105-server.mjs` is
+  a zero-dependency Node harness (HTTP/HTTPS/WebSocket).
 
 ## Architecture
 - UI: `pages/`, `components/`; entry `pages/HomePage` hosts a single `Navigation` stack
@@ -103,6 +127,7 @@ ArkTS, ArkUI, `@ohos.net.http`, Server-Sent Events, `@ohos.security.asset`
 11. Never hardcode the PC address or the server password; both are user settings.
 
 ## Workflow
+0. Before any V1.1+ work, read `docs/ROADMAP.md` (§0 decisions, §4 task board, §8 resume workflow, §9 progress log) and resume the first `[~]` task, otherwise the next unchecked `[ ]` task in the current version. Update the task board and progress log after each verified slice; progress is intermittent, so never rely on dates.
 1. Inspect existing files before editing.
 2. Explain the implementation plan.
 3. Modify only relevant files.
@@ -124,7 +149,12 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1        # -> entry\bui
 ## Docs
 - `README.md` — what it is and how to run it
 - `docs/WORKFLOW.md` — milestones M0–M5, daily loop, release checklist, risks
+- `docs/ROADMAP.md` — next phase (V1.1 → V2.0) roadmap, frozen V1.1 task board, PoC list and resume workflow; read before V1.1+ work
 - `docs/CONVENTIONS.md` — names, version formula, branches, commit format
+- `docs/PRD_V1.1.md` — frozen V1.1 product requirements and interaction flows
+- `docs/POC_V1.1.md` — Sprint 1 HarmonyOS PoC records (sources, on-device measurements, conclusions)
+- `docs/BRIDGE_PROTOCOL.md` — Bridge protocol v0.1 (pairing/auth, file API, chunked transfer, error codes, versioning)
+- `bridge/` — PC Bridge companion service (Node.js + TypeScript, zero runtime dependencies, D8; Node >= 24 runs `.ts` directly; HTTPS by default via openssl-generated self-signed cert in `bridge/data/certs` (`--cert/--key` to override; SAN = 127.0.0.1 + LAN IPv4s + localhost + hostname); pairing endpoints `/api/v1/pairing/start` (loopback only) & `/verify`, `/api/v1/pairing/cert`, Bearer-token gate; vendored MIT `qrcode-generator` for terminal QR; fs/transfers endpoints implemented in `bridge/src/fs.ts` + `transfers.ts` (`--roots`/`BRIDGE_ROOTS`, default root `downloads` -> `<dataDir>/files`; upload dir defaults to `Downloads` under it); tests `node --test bridge/test/info.test.ts bridge/test/pairing.test.ts bridge/test/fs_transfers.test.ts`; `bridge/data/` is gitignored)
 - `CHANGELOG.md` — every released version
 
 ## Compatibility

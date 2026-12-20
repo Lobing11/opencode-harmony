@@ -278,7 +278,19 @@ $HDC = "D:\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe"
 | `README.md` | 对外门面：是什么、怎么跑 | 环境/命令变化时 |
 | `AGENTS.md` | 硬事实与规则：SDK 版本、服务端契约、平台坑、开发规则 | 发现新事实/坑位时 |
 | `docs/WORKFLOW.md` | 阶段、循环、门禁、风险 | 阶段切换时 |
+| `docs/ROADMAP.md` | 下一阶段路线图、V1.1 任务板、鸿蒙 PoC、断续推进接力工作流 | 开始/继续 V1.1+ 任务、每次推进后更新任务板与进度日志 |
+| `docs/PRD_V1.1.md` | V1.1 产品需求与交互流程冻结：信息架构、页面线框、状态/错误文案、冻结决策与验收映射 | V1.1 交互或范围变化时（需在 ROADMAP §9 记录） |
+| `docs/POC_V1.1.md` | Sprint 1 鸿蒙能力 PoC 参考来源、实测数据、URI 权限结论与回退方案 | 完成 V1.1-02 ~ V1.1-05 每项 PoC 时追加 |
+| `docs/GOAL_TEMPLATE.md` | Goal（目标）模板：四要素、A/B/C 三套模板、本仓库默认边界与自检清单 | 接力方式或默认边界变化时 |
+| `.minimax/hooks.json` | 项目级 Hook 门禁：SessionStart 上下文注入、PreToolUse 提交前拦截、Stop 收工自检 | 改门禁规则或事件时（改后需在 设置 → 钩子 → 项目 重新打开开关） |
 | `docs/CONVENTIONS.md` | 命名、版本、目录、分支 | 规范变化时 |
 | `CHANGELOG.md` | 每个版本发生了什么 | 每次发布 |
 
-一句话原则：**事实进 AGENTS.md，流程进 WORKFLOW，命名进 CONVENTIONS，别互相抄。**
+一句话原则：**事实进 AGENTS.md，流程进 WORKFLOW，命名进 CONVENTIONS，阶段计划与任务板进 ROADMAP，别互相抄。**
+
+## 12. 下一阶段（V1.1 → V2.0）
+
+路线图、技术方案、鸿蒙文件选择/分享 PoC 清单与 **V1.1 六周任务板**见 [ROADMAP.md](./ROADMAP.md)。
+
+- 已确认：PC Bridge 伴随服务（Q1）；6/6/8/10 周为估算基线、进度不固定（Q7）；Linux 首版只支持银河麒麟桌面 V10 SP1；V1.1 新增关于页（介绍、开发者、GitHub 链接、检查更新）。
+- 断续推进规则：新对话先读 `ROADMAP.md` §4/§8/§9；有 `[~]` 先续做，否则取下一条 `[ ]`；每完成一个可验证切片立即更新任务板勾选与 §9 进度日志；未验证不得标 `[x]`；提交/推送/发版仅在用户明确要求时执行。
