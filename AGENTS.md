@@ -8,7 +8,7 @@ The phone is a client only: OpenCode Server runs on a PC and is reached over the
 - Project name: `OpenCodeHarmony` (directory); repo name `opencode-harmony`
 - Bundle name: `com.lobing.opencodeharmony`
 - Template: Empty Ability, Stage model, Application
-- Version: `0.2.0` / `versionCode 20000` — see `docs/CONVENTIONS.md` before changing it
+- Version: `0.3.0` / `versionCode 30000` — see `docs/CONVENTIONS.md` before changing it
 
 ## Environment (verified on the development machine)
 - DevEco Studio 26.0.0.851 — `D:\DevEco Studio`
@@ -18,6 +18,9 @@ The phone is a client only: OpenCode Server runs on a PC and is reached over the
   (or `scripts\build.ps1`), which runs on DevEco's bundled Node at `D:\DevEco Studio\tools\node`.
   A bare `hvigorw` bootstraps into `%USERPROFILE%\.hvigor` and needs npm access; do not use it.
 - Host: Windows 11 x64; the PC's LAN address is not stable
+- Linux test server: Kylin V10 SP1 desktop (2503), aarch64, OpenCode 2.6.4 installed globally via nvm
+  (`~/.nvm/versions/node/v20.20.2/bin/opencode`); an existing shared service listens on `127.0.0.1:49374`.
+  Non-interactive SSH needs the absolute binary path or `source ~/.nvm/nvm.sh`; M2 details in `docs/LINUX_COMPAT.md`
 
 `compileSdkVersion`, `targetSdkVersion` and `compatibleSdkVersion` must all be `26.0.0`.
 HarmonyOS 7.0 ships API 26 — do not copy SDK values from 5.x/6.x tutorials.

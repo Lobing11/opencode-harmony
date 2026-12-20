@@ -7,8 +7,17 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-20
+
+M2 Linux Server 兼容测试：同一客户端零改动连接 Windows 与银河麒麟上的 OpenCode 2.6.4。
+
 ### Added
 
+- **M2 Linux Server 兼容测试** `docs/LINUX_COMPAT.md`
+  - 银河麒麟桌面 V10 SP1（`KYLIN_RELEASE_ID=2503`，aarch64）上使用现有 OpenCode 2.6.4 完成联调；
+    同一 HAP 真机连接成功（F03，含杀进程冷启动自动重连）
+  - Windows 与麒麟端 `GET /openapi.json` SHA-256 完全一致；F04–F06（项目列表、会话列表、创建会话）
+    响应结构对照一致，仅路径/ID/时间戳等环境值不同；客户端零代码改动
 - 新增 `OpenCodeErrorKind.InvalidRequest`：按 `/openapi.json` 将 HTTP 400 `InvalidRequestError` 单独归类，
   配置页显示“请求无效（400）”提示，不再归入通用服务端错误
 
@@ -33,7 +42,7 @@ M1 连接 Windows OpenCode Server：网络层、服务器配置页、凭据安�
   - 配置页冷启动读取到已保存配置后自动检查；按钮改为“保存并测试连接”；输入变化会清除旧状态
   - 本地单元测试 52 → 59（新增 7 个 `HealthCheckService` 用例）
   - 注：验证时本机 OpenCode Server 未运行，未重新拉取 `/openapi.json`；完整响应结构已后续通过官方 OpenAPI
-    规范与 `@opencode/protocol@2.6.4` 复核（见 Unreleased）
+    规范与 `@opencode/protocol@2.6.4` 复核（见 0.3.0）
 - **M1-4 凭据安全存储** `entry/src/main/ets/storage/`
   - `CredentialStore`：密码存入 Asset Store Kit（别名 `opencode_server_password`，
     `DEVICE_FIRST_UNLOCKED`）；重复保存命中“已存在”(24000003) 时改走 `asset.update`
@@ -87,6 +96,7 @@ M0 工程初始化与真机运行。
 
 - 签名配置、证书与密码不进入版本库；仓库中的 `build-profile.json5` 不包含 `signingConfigs`
 
-[Unreleased]: https://github.com/Lobing11/opencode-harmony/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Lobing11/opencode-harmony/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Lobing11/opencode-harmony/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Lobing11/opencode-harmony/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Lobing11/opencode-harmony/releases/tag/v0.1.0

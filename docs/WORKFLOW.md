@@ -23,7 +23,7 @@
 |---|---|---|---|---|
 | **M0** | 工程初始化与真机运行 | DevEco 工程骨架、签名、GitHub 仓库、文档体系 | 手机上能跑起自己写的原生应用 | ✅ 已完成 |
 | **M1** | 连接 Windows OpenCode Server | 网络层、服务器配置页、凭据安全存储、健康检查 | 手机点"测试连接"返回 200 并显示服务端版本 | ✅ 已完成 |
-| **M2** | Linux Server 兼容 | 在 Ubuntu / Kylin 上复跑同一套联调 | 不改客户端代码即可连两类服务端 | ⬜ |
+| **M2** | Linux Server 兼容 | 在 Ubuntu / Kylin 上复跑同一套联调 | 不改客户端代码即可连两类服务端 | ✅ 已完成 |
 | **M3** | 项目与会话管理 | 项目列表、会话列表、新建会话、状态管理 | 新建会话后重启 App 仍在列表中 | ⬜ |
 | **M4** | AI 聊天与实时通信 | SSE 客户端、消息发送、流式渲染、Markdown | 完整进行一次对话并逐字看到回复 | ⬜ |
 | **M5** | 安全、体验与发布 | 断线重连、错误处理、UI 打磨、真机回归 | 形成可稳定使用的 v1.0.0 | ⬜ |
@@ -62,9 +62,9 @@
 
 ### M2 Linux Server 兼容测试
 
-- [ ] 在 Ubuntu / Debian（Kylin OS 2025）安装 OpenCode Server
-- [ ] 用同一个 APK 连接，逐条对比 F03–F06 的返回差异
-- [ ] 差异写进 `docs/` 或 CHANGELOG 的 Known issues
+- [x] 在银河麒麟桌面 V10 SP1（`KYLIN_RELEASE_ID=2503`，aarch64）使用已有 OpenCode Server 2.6.4 完成联调（未单独另测 Ubuntu / Debian）
+- [x] 用同一个 APK 连接，逐条对比 F03–F06：F03 真机验证成功（含冷启动自动重连）；F04–F06 接口响应结构对照一致
+- [x] 详细矩阵与差异记录见 `docs/LINUX_COMPAT.md`（Windows 与麒麟 `/openapi.json` 字节级一致）
 - 验收：客户端零改动即连通两种服务端；若必须改动，说明之前把平台细节漏进了业务层，回头修架构而不是加 `if (isWindows)`。
 
 ### M3 项目与会话管理
