@@ -57,6 +57,7 @@ node bridge\src\main.ts --host 0.0.0.0 --port 4098
 
 - 构建命令：`powershell -ExecutionPolicy Bypass -File scripts/build.ps1 -Mode release -Clean` → `entry/build/default/outputs/default/entry-default-signed.hap`（签名产物；同时生成 unsigned 包与 mapping/symbol）。
 - v1.1.0 release 包复核：signed HAP 889,980 B（unsigned 847,585 B），SHA-256 `f4310ab8803c3a73356779004289ad8a3dd702c0678dcad84af15cb2baed08b9`；包内 `module.json` 为 `app.versionName 1.1.0` / `app.versionCode 1010000`；真机覆盖安装后 `bm dump` 与关于页均显示 `版本 1.1.0 (1010000)`。
+- 发布后端到端复核：真机关于页点「重新检查」实际请求 GitHub Releases latest 接口，返回 `tag_name = v1.1.0`，页面显示「当前版本 1.1.0 (1010000) / ✓ 已是最新版本 / 上次检查 12-20 22:30」，确认已发布 Release 能被客户端正常发现。
 - 真机安装：`hdc install -r entry-default-signed.hap` 成功，`aa start -a EntryAbility -b com.lobing.opencodeharmony` 启动正常，既有数据（OpenCode 配置/会话、设备配对、传输历史/缓存）保留。
 - 发布包内容检查：ZIP 内 18 个条目（`ets/modules.abc`、`resources.index`、`resources/rawfile/markdown/*` 等）；`modules.abc` 中检索 `FilePickerPocPage`/`NetworkPocPage`/`PocNetworkPage`/`PocFileStore`/`NetworkPocService`/`BackgroundTaskService` 均为 0 命中；仅 `resources.index` 中残留未被入口引用的 PoC 文案字符串资源（不影响功能，可在后续清理）。
 - PoC 调试件处理：`entry/src/main/ets/pages/FilePickerPocPage.ets`、`pages/NetworkPocPage.ets`、`services/NetworkPocService.ets`、`services/BackgroundTaskService.ets`、`storage/PocFileStore.ets` 已在文件头标注 `DEBUG-ONLY`，无路由注册、无发布入口、未进入 `modules.abc`；如需调试，按文件头注释重新在 `HomePage.pageMap` 注册并添加仅开发入口。未删除任何文件（遵守发布边界）。
