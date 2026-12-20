@@ -147,6 +147,118 @@
     {
       "name": "error_password_empty",
       "value": "请输入密码"
+    },
+    {
+      "name": "projects_title",
+      "value": "项目"
+    },
+    {
+      "name": "projects_subtitle",
+      "value": "选择一个项目查看会话"
+    },
+    {
+      "name": "projects_count",
+      "value": "共 %s 个项目"
+    },
+    {
+      "name": "projects_empty",
+      "value": "服务端暂无项目。在电脑上用 OpenCode 打开一个项目后再刷新。"
+    },
+    {
+      "name": "projects_config_missing",
+      "value": "尚未配置 OpenCode Server，请先填写服务器地址与密码。"
+    },
+    {
+      "name": "action_server_settings",
+      "value": "服务器设置"
+    },
+    {
+      "name": "action_configure_server",
+      "value": "去配置服务器"
+    },
+    {
+      "name": "action_refresh",
+      "value": "刷新"
+    },
+    {
+      "name": "action_retry",
+      "value": "重试"
+    },
+    {
+      "name": "loading_projects",
+      "value": "正在加载项目…"
+    },
+    {
+      "name": "loading_sessions",
+      "value": "正在加载会话…"
+    },
+    {
+      "name": "selection_save_failed",
+      "value": "选中状态保存失败，重启后可能无法恢复"
+    },
+    {
+      "name": "project_unnamed",
+      "value": "未命名项目"
+    },
+    {
+      "name": "selected_tag",
+      "value": "当前"
+    },
+    {
+      "name": "sessions_title",
+      "value": "会话"
+    },
+    {
+      "name": "sessions_empty",
+      "value": "还没有会话，点击下方按钮新建一个。"
+    },
+    {
+      "name": "new_session_button",
+      "value": "新建会话"
+    },
+    {
+      "name": "new_session_page_title",
+      "value": "新建会话"
+    },
+    {
+      "name": "new_session_project_label",
+      "value": "项目"
+    },
+    {
+      "name": "new_session_title_label",
+      "value": "会话标题（可选）"
+    },
+    {
+      "name": "new_session_title_placeholder",
+      "value": "输入会话标题"
+    },
+    {
+      "name": "new_session_create_button",
+      "value": "创建"
+    },
+    {
+      "name": "new_session_creating",
+      "value": "正在创建…"
+    },
+    {
+      "name": "session_untitled",
+      "value": "未命名会话"
+    },
+    {
+      "name": "server_settings_title",
+      "value": "服务器设置"
+    },
+    {
+      "name": "config_projects_button",
+      "value": "进入项目列表"
+    },
+    {
+      "name": "status_protocol_error_generic",
+      "value": "服务端响应格式不正确"
+    },
+    {
+      "name": "status_unknown_error_generic",
+      "value": "操作失败，请稍后重试"
     }
   ]
 }

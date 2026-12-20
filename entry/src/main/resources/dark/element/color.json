@@ -27,6 +27,18 @@
     {
       "name": "success_text",
       "value": "#4CD07D"
+    },
+    {
+      "name": "accent",
+      "value": "#5C9DFF"
+    },
+    {
+      "name": "selected_background",
+      "value": "#1B2A44"
+    },
+    {
+      "name": "border_default",
+      "value": "#333A42"
     }
   ]
 }

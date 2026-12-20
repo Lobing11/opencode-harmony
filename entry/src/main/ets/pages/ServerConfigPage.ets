@@ -56,9 +56,8 @@ function statusForErrorKind(kind: OpenCodeErrorKind): PageStatus {
   }
 }
 
-@Entry
 @ComponentV2
-struct ServerConfigPage {
+export struct ServerConfigPage {
   @Local addressText: string = '';
   @Local portText: string = `${DEFAULT_PORT}`;
   @Local passwordText: string = '';
@@ -69,6 +68,7 @@ struct ServerConfigPage {
   @Local connectedVersion: string = '';
   @Local errorStatusCode: number = 0;
   private configStore: ServerConfigStore | undefined = undefined;
+  private pathStack: NavPathStack = new NavPathStack();
 
   aboutToAppear(): void {
     const context: common.UIAbilityContext = getContext(this) as common.UIAbilityContext;
@@ -248,6 +248,7 @@ struct ServerConfigPage {
   }
 
   build() {
+    NavDestination() {
     Scroll() {
       Column({ space: 20 }) {
         Column({ space: 6 }) {
@@ -366,6 +367,18 @@ struct ServerConfigPage {
             .width('100%')
             .textAlign(TextAlign.Center)
         }
+
+        if (this.status === PageStatus.Connected) {
+          Button($r('app.string.config_projects_button'))
+            .width('100%')
+            .height(44)
+            .fontSize(16)
+            .fontColor($r('app.color.accent'))
+            .backgroundColor($r('app.color.selected_background'))
+            .onClick(() => {
+              this.pathStack.pop();
+            })
+        }
       }
       .width('100%')
       .padding(16)
@@ -377,5 +390,10 @@ struct ServerConfigPage {
     .backgroundColor($r('app.color.page_background'))
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.Spring)
+    }
+    .title($r('app.string.server_settings_title'))
+    .onReady((ctx: NavDestinationContext) => {
+      this.pathStack = ctx.pathStack;
+    })
   }
 }
