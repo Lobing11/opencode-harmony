@@ -9,6 +9,7 @@ import appStateStoreTest from './AppStateStore.test';
 import sseParserTest from './SseParser.test';
 import serverEventTest from './ServerEvent.test';
 import chatServiceTest from './ChatService.test';
+import reconnectBackoffTest from './ReconnectBackoff.test';
 
 export default function testsuite() {
   localUnitTest();
@@ -22,4 +23,5 @@ export default function testsuite() {
   sseParserTest();
   serverEventTest();
   chatServiceTest();
+  reconnectBackoffTest();
 }

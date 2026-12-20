@@ -3,14 +3,25 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { util } from '@kit.ArkTS';
 import { OpenCodeError, OpenCodeErrorKind, kindForHttpCode, kindForStatus } from './OpenCodeError';
 import { SseFrame, SseParser } from './SseParser';
+import {
+  DEFAULT_RECONNECT_CONFIG,
+  isReconnectable,
+  ReconnectBackoff,
+  ReconnectConfig,
+  ReconnectDecision
+} from './ReconnectBackoff';
 
 /**
- * Callbacks of a single SSE subscription. All fields are function types so
- * callers can provide an object literal; callbacks must never throw.
+ * Callbacks of a single SSE subscription.
+ *   - onEvent      every parsed frame (including server.connected)
+ *   - onReconnecting  a retryable disconnect happened and a reconnect timer was
+ *                  scheduled (attempt 1-based, exponential delay in ms)
+ *   - onError      terminal failure (non-retryable HTTP status / config error);
+ *                  no reconnect is scheduled
  */
 export interface EventStreamListener {
   onEvent: (frame: SseFrame) => void;
-  onClosed: (statusCode: number) => void;
+  onReconnecting: (attempt: number, delayMs: number, errorKind: OpenCodeErrorKind, statusCode: number) => void;
   onError: (error: OpenCodeError) => void;
 }
 
@@ -21,32 +32,41 @@ export interface EventStreamConnection {
 }
 
 /**
- * SSE transport for `GET /api/event` (M4).
+ * SSE transport for `GET /api/event` with automatic reconnect (M5).
  *
- * Uses `HttpRequest.requestInStream` with `on('dataReceive')`. Chunks are
- * decoded incrementally as UTF-8 (multi-byte characters may be split across
- * chunks) and fed to the incremental SseParser. The stream is long-lived, so
- * `readTimeout` is 0 (no timeout; documented in @ohos.net.http.d.ts API 26).
- *
- * After `stop()`, no callback is delivered even if the pending request promise
- * later resolves or rejects. HTTP status errors (401/404/...) and transport
- * failures are surfaced as typed OpenCodeError values through `onError`.
+ * Uses `HttpRequest.requestInStream` with `on('dataReceive')`, incremental
+ * UTF-8 decoding and the incremental SseParser. `readTimeout` is 0 (no timeout).
+ * On a retryable failure or unexpected stream end it schedules a reconnect with
+ * exponential backoff (see ReconnectBackoff); the attempt counter resets once a
+ * new connection receives data. Non-retryable failures (401/400/403/404/Config)
+ * are delivered through `onError` without further retries. After `stop()` no
+ * callback is delivered and any pending reconnect timer is cancelled.
  */
 export class EventStreamClient implements EventStreamConnection {
   private readonly url: string;
   private readonly headers: Record<string, string>;
   private readonly connectTimeoutMs: number;
+  private readonly backoff: ReconnectBackoff;
   private request: http.HttpRequest | undefined = undefined;
   private parser: SseParser | undefined = undefined;
   private decoder: util.TextDecoder | undefined = undefined;
   private listener: EventStreamListener | undefined = undefined;
   private isActive: boolean = false;
   private isDecoderFlushed: boolean = false;
+  private requestSeq: number = 0;
+  private reconnectTimer: number = -1;
+  private connectionGotData: boolean = false;
 
-  constructor(url: string, headers: Record<string, string>, connectTimeoutMs: number) {
+  constructor(
+    url: string,
+    headers: Record<string, string>,
+    connectTimeoutMs: number,
+    backoffConfig?: ReconnectConfig
+  ) {
     this.url = url;
     this.headers = headers;
     this.connectTimeoutMs = connectTimeoutMs;
+    this.backoff = new ReconnectBackoff(backoffConfig === undefined ? DEFAULT_RECONNECT_CONFIG : backoffConfig);
   }
 
   start(listener: EventStreamListener): void {
@@ -54,19 +74,44 @@ export class EventStreamClient implements EventStreamConnection {
       return;
     }
     this.listener = listener;
+    this.isActive = true;
+    this.backoff.reset();
+    this.openRequest();
+  }
+
+  stop(): void {
+    this.isActive = false;
+    this.listener = undefined;
+    if (this.reconnectTimer !== -1) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = -1;
+    }
+    this.detachRequest();
+  }
+
+  private openRequest(): void {
+    if (!this.isActive) {
+      return;
+    }
+    this.detachRequest();
+    const seq: number = this.requestSeq;
     this.parser = new SseParser();
     this.decoder = util.TextDecoder.create('utf-8', { ignoreBOM: true });
-    this.isActive = true;
     this.isDecoderFlushed = false;
+    this.connectionGotData = false;
 
     const request: http.HttpRequest = http.createHttp();
     this.request = request;
 
     request.on('dataReceive', (chunk: ArrayBuffer): void => {
-      this.handleChunk(chunk);
+      if (this.isActive && seq === this.requestSeq) {
+        this.handleChunk(chunk);
+      }
     });
     request.on('dataEnd', (): void => {
-      this.flushDecoder();
+      if (this.isActive && seq === this.requestSeq) {
+        this.flushDecoder();
+      }
     });
 
     const options: http.HttpRequestOptions = {
@@ -78,21 +123,14 @@ export class EventStreamClient implements EventStreamConnection {
       usingCache: false
     };
     request.requestInStream(this.url, options).then((statusCode: number): void => {
-      this.handleStreamEnd(statusCode);
+      if (this.isActive && seq === this.requestSeq) {
+        this.handleStreamEnd(statusCode);
+      }
     }).catch((error: BusinessError): void => {
-      this.handleStreamFailure(error);
+      if (this.isActive && seq === this.requestSeq) {
+        this.handleStreamFailure(error);
+      }
     });
-  }
-
-  stop(): void {
-    if (!this.isActive && this.request === undefined) {
-      return;
-    }
-    this.isActive = false;
-    this.listener = undefined;
-    this.parser = undefined;
-    this.decoder = undefined;
-    this.destroyRequest();
   }
 
   private handleChunk(chunk: ArrayBuffer): void {
@@ -104,11 +142,19 @@ export class EventStreamClient implements EventStreamConnection {
     if (decoder === undefined || parser === undefined) {
       return;
     }
+    if (!this.connectionGotData) {
+      this.connectionGotData = true;
+      this.backoff.reset();
+    }
     let text: string = '';
     try {
       text = decoder.decodeToString(new Uint8Array(chunk), { stream: true });
     } catch (error) {
-      this.failWithProtocol('Failed to decode the event stream');
+      this.handleDisconnect(
+        OpenCodeErrorKind.Protocol,
+        0,
+        new OpenCodeError(OpenCodeErrorKind.Protocol, 'Failed to decode the event stream')
+      );
       return;
     }
     if (text.length === 0) {
@@ -165,20 +211,17 @@ export class EventStreamClient implements EventStreamConnection {
     if (!this.isActive) {
       return;
     }
-    const listener: EventStreamListener | undefined = this.listener;
-    this.release();
-    if (listener === undefined) {
-      return;
-    }
     if (statusCode >= 400) {
-      listener.onError(new OpenCodeError(
-        kindForStatus(statusCode),
-        `Event stream failed with HTTP ${statusCode}`,
-        statusCode
-      ));
+      const kind: OpenCodeErrorKind = kindForStatus(statusCode);
+      this.handleDisconnect(
+        kind,
+        statusCode,
+        new OpenCodeError(kind, `Event stream failed with HTTP ${statusCode}`, statusCode)
+      );
       return;
     }
-    listener.onClosed(statusCode);
+    // A clean end is still a disconnect for a long-lived event stream.
+    this.handleDisconnect(OpenCodeErrorKind.Connection, statusCode, undefined);
   }
 
   private handleStreamFailure(error: BusinessError): void {
@@ -189,41 +232,53 @@ export class EventStreamClient implements EventStreamConnection {
     if (!this.isActive) {
       return;
     }
-    const listener: EventStreamListener | undefined = this.listener;
-    this.release();
-    if (listener === undefined) {
-      return;
-    }
     const code: number = error.code;
     const message: string = error.message !== undefined && error.message !== ''
       ? error.message
       : 'Event stream request failed';
-    listener.onError(new OpenCodeError(kindForHttpCode(code), message));
+    const kind: OpenCodeErrorKind = kindForHttpCode(code);
+    this.handleDisconnect(kind, 0, new OpenCodeError(kind, message));
   }
 
-  private failWithProtocol(message: string): void {
+  private handleDisconnect(kind: OpenCodeErrorKind, statusCode: number, error: OpenCodeError | undefined): void {
     if (!this.isActive) {
       return;
     }
-    const listener: EventStreamListener | undefined = this.listener;
-    this.release();
-    if (listener === undefined) {
+    this.detachRequest();
+    if (!isReconnectable(kind, statusCode)) {
+      const listener: EventStreamListener | undefined = this.listener;
+      this.isActive = false;
+      this.listener = undefined;
+      if (listener !== undefined) {
+        const terminal: OpenCodeError = error !== undefined
+          ? error
+          : new OpenCodeError(kind, 'Event stream failed', statusCode);
+        listener.onError(terminal);
+      }
       return;
     }
-    listener.onError(new OpenCodeError(OpenCodeErrorKind.Protocol, message));
+    const decision: ReconnectDecision = this.backoff.next();
+    const listener: EventStreamListener | undefined = this.listener;
+    if (listener !== undefined) {
+      listener.onReconnecting(decision.attempt, decision.delayMs, kind, statusCode);
+    }
+    if (!this.isActive) {
+      return;
+    }
+    this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = -1;
+      if (this.isActive) {
+        this.openRequest();
+      }
+    }, decision.delayMs);
   }
 
-  private release(): void {
-    this.isActive = false;
-    this.listener = undefined;
-    this.parser = undefined;
-    this.decoder = undefined;
-    this.destroyRequest();
-  }
-
-  private destroyRequest(): void {
+  private detachRequest(): void {
+    this.requestSeq += 1;
     const request: http.HttpRequest | undefined = this.request;
     this.request = undefined;
+    this.parser = undefined;
+    this.decoder = undefined;
     if (request === undefined) {
       return;
     }
@@ -236,4 +291,3 @@ export class EventStreamClient implements EventStreamConnection {
     }
   }
 }
-

@@ -297,6 +297,10 @@
       "value": "重连"
     },
     {
+      "name": "chat_stream_reconnecting",
+      "value": "实时连接已断开，正在自动重连（第 %s 次，间隔 %s 秒）…"
+    },
+    {
       "name": "chat_generating",
       "value": "正在生成回复…"
     },

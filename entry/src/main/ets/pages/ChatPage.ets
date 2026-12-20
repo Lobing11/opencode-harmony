@@ -55,6 +55,7 @@ interface ToolCardView {
 
 enum StreamState {
   Connecting = 'connecting',
+  Reconnecting = 'reconnecting',
   Connected = 'connected',
   Disconnected = 'disconnected'
 }
@@ -103,6 +104,8 @@ export struct ChatPage {
   @Local streamHasError: boolean = false;
   @Local streamErrorKind: OpenCodeErrorKind = OpenCodeErrorKind.Unknown;
   @Local streamErrorStatusCode: number = 0;
+  @Local reconnectAttempt: number = 0;
+  @Local reconnectDelayMs: number = 0;
   @Local isSending: boolean = false;
   @Local isGenerating: boolean = false;
   @Local streamingMessageID: string = '';
@@ -193,9 +196,9 @@ export struct ChatPage {
       this.connectAndLoad();
       return;
     }
-    if (this.streamState !== StreamState.Connected) {
+    if (this.streamState === StreamState.Disconnected) {
       this.reconnectStream();
-    } else {
+    } else if (this.streamState === StreamState.Connected) {
       this.refreshMessagesSilently();
     }
   }
@@ -252,12 +255,14 @@ export struct ChatPage {
     }
     this.streamState = StreamState.Connecting;
     this.streamHasError = false;
+    this.reconnectAttempt = 0;
+    this.reconnectDelayMs = 0;
     const listener: EventStreamListener = {
       onEvent: (frame: SseFrame): void => {
         this.handleFrame(frame);
       },
-      onClosed: (statusCode: number): void => {
-        this.handleStreamClosed(statusCode);
+      onReconnecting: (attempt: number, delayMs: number, kind: OpenCodeErrorKind, statusCode: number): void => {
+        this.handleReconnecting(attempt, delayMs, kind, statusCode);
       },
       onError: (error: OpenCodeError): void => {
         this.handleStreamError(error);
@@ -293,8 +298,15 @@ export struct ChatPage {
       return;
     }
     if (event.type === EVENT_SERVER_CONNECTED) {
+      const wasReconnecting: boolean = this.streamState === StreamState.Reconnecting;
       this.streamState = StreamState.Connected;
       this.streamHasError = false;
+      this.reconnectAttempt = 0;
+      this.reconnectDelayMs = 0;
+      if (wasReconnecting) {
+        this.sendError = false;
+        this.refreshMessagesSilently();
+      }
       return;
     }
     if (eventSessionID(event) !== this.sessionID) {
@@ -683,12 +695,13 @@ export struct ChatPage {
     this.completionOutputTokens = -1;
   }
 
-  private handleStreamClosed(statusCode: number): void {
+  private handleReconnecting(attempt: number, delayMs: number, kind: OpenCodeErrorKind, statusCode: number): void {
     if (this.isDisposed) {
       return;
     }
-    this.streamConnection = undefined;
-    this.streamState = StreamState.Disconnected;
+    this.streamState = StreamState.Reconnecting;
+    this.reconnectAttempt = attempt;
+    this.reconnectDelayMs = delayMs;
     this.streamHasError = false;
     if (this.isGenerating) {
       this.isGenerating = false;
@@ -706,6 +719,8 @@ export struct ChatPage {
     this.streamHasError = true;
     this.streamErrorKind = error.kind;
     this.streamErrorStatusCode = error.statusCode;
+    this.reconnectAttempt = 0;
+    this.reconnectDelayMs = 0;
     if (this.isGenerating) {
       this.isGenerating = false;
       this.markRunningToolsStopped();
@@ -963,6 +978,10 @@ export struct ChatPage {
     return $r('app.string.chat_generation_failed');
   }
 
+  private reconnectDelaySeconds(): number {
+    return Math.max(1, Math.round(this.reconnectDelayMs / 1000));
+  }
+
   private interruptionText(): Resource {
     if (this.generationInterruptionReason === 'user') {
       return $r('app.string.chat_interrupted_user');
@@ -1114,6 +1133,16 @@ export struct ChatPage {
               Text($r('app.string.chat_stream_connecting'))
                 .fontSize(12)
                 .fontColor($r('app.color.text_secondary'))
+            } else if (this.streamState === StreamState.Reconnecting) {
+              LoadingProgress()
+                .width(14)
+                .height(14)
+                .color($r('app.color.text_secondary'))
+              Text($r('app.string.chat_stream_reconnecting',
+                this.reconnectAttempt.toString(), this.reconnectDelaySeconds().toString()))
+                .fontSize(12)
+                .fontColor($r('app.color.text_secondary'))
+                .layoutWeight(1)
             } else if (this.streamState === StreamState.Connected) {
               Text($r('app.string.chat_stream_connected'))
                 .fontSize(12)
