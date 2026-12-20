@@ -1,3 +1,4 @@
+// DEBUG-ONLY (V1.1 Sprint 1 PoC): referenced only by the unregistered PoC pages; not used by release entry points.
 import { preferences } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
 

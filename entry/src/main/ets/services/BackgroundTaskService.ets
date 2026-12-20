@@ -1,3 +1,4 @@
+// DEBUG-ONLY (V1.1 Sprint 1 PoC): referenced only by the unregistered PoC pages; not used by release entry points.
 import { common, Want, WantAgent, wantAgent } from '@kit.AbilityKit';
 import { backgroundTaskManager } from '@kit.BackgroundTasksKit';
 import { BusinessError } from '@kit.BasicServicesKit';

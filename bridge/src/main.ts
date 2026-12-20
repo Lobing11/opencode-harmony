@@ -58,6 +58,21 @@ try {
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = config.dataDir && config.dataDir.length > 0 ? path.resolve(config.dataDir) : path.resolve(here, '..', 'data');
+const logFilePath = config.logFile && config.logFile.length > 0 ? path.resolve(config.logFile) : path.join(dataDir, 'server.log');
+try {
+  fs.mkdirSync(path.dirname(logFilePath), { recursive: true });
+} catch (error) {
+  // log directory creation is best-effort
+}
+
+function writeLogLine(line: string): void {
+  console.log(line);
+  try {
+    fs.appendFileSync(logFilePath, line + '\n');
+  } catch (error) {
+    // logging must never crash the service
+  }
+}
 
 let tls;
 let pairing;
@@ -78,9 +93,10 @@ try {
     fileService: fileService,
     transferService: transferService,
     logger: (line: string) => {
-      console.log(line);
+      writeLogLine(line);
     },
     ui: (text: string) => {
+      // Pairing QR/code is interactive console output only; it is never persisted to the log file.
       console.log(text);
     }
   };
@@ -99,7 +115,7 @@ server.listen(config.port, config.host, () => {
   const address = server.address();
   const port = address !== null && typeof address === 'object' ? address.port : config.port;
   const memory = process.memoryUsage();
-  console.log(JSON.stringify({
+  writeLogLine(JSON.stringify({
     time: new Date().toISOString(),
     level: 'info',
     event: 'listening',
@@ -126,7 +142,7 @@ function shutdown(signal: string): void {
     return;
   }
   closing = true;
-  console.log(JSON.stringify({ time: new Date().toISOString(), level: 'info', event: 'shutdown', signal: signal }));
+  writeLogLine(JSON.stringify({ time: new Date().toISOString(), level: 'info', event: 'shutdown', signal: signal }));
   server.close(() => {
     process.exit(0);
   });

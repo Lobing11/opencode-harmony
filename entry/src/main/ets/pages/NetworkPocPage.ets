@@ -1,3 +1,5 @@
+// DEBUG-ONLY (V1.1 Sprint 1 PoC): not registered in HomePage.pageMap and tree-shaken from modules.abc.
+// Re-enable for debugging by adding the page back to HomePage.pageMap and a dev-only entry; do not register in release entry points.
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {

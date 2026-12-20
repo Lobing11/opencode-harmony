@@ -48,6 +48,7 @@ export struct AboutPage {
   @Local releaseBody: string = '';
   @Local previousTag: string = '';
   @Local previousCheckedAt: number = 0;
+  @Local previousCompareResult: string = '';
   private pathStack: NavPathStack = new NavPathStack();
   private context: common.Context | undefined = undefined;
   private service: UpdateService | undefined = undefined;
@@ -117,9 +118,11 @@ export struct AboutPage {
       if (previous !== undefined) {
         this.previousTag = previous.tagName;
         this.previousCheckedAt = previous.checkedAt;
+        this.previousCompareResult = previous.compareResult;
       } else {
         this.previousTag = '';
         this.previousCheckedAt = 0;
+        this.previousCompareResult = '';
       }
       return;
     }
@@ -130,6 +133,7 @@ export struct AboutPage {
     }
     this.previousTag = '';
     this.previousCheckedAt = 0;
+    this.previousCompareResult = '';
     this.updateState = result.state;
   }
 
@@ -369,7 +373,7 @@ export struct AboutPage {
         .alignItems(HorizontalAlign.Start)
 
         if (this.previousCheckedAt > 0) {
-          if (this.previousTag.length > 0) {
+          if (this.previousCompareResult === UPDATE_COMPARE_AVAILABLE) {
             Text($r('app.string.update_previous_available', this.previousTag,
               formatSessionTime(this.previousCheckedAt)))
               .fontSize(12)

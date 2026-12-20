@@ -7,6 +7,55 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-20
+
+V1.1 完成：PC Bridge 伴随服务、设备配对与令牌管理、传输中心、远程文件选择与保存、关于页与检查更新，以及安全专项与回归验收。版本号按 docs/CONVENTIONS.md 公式 `1×1,000,000 + 1×10,000 + 0×100 = 1,010,000`，`AppScope/app.json5` 已更新为 `versionName 1.1.0` / `versionCode 1010000`。
+
+### Added
+
+- **PC Bridge 伴随服务（`bridge/`，Node.js + TypeScript 零运行时依赖，Node ≥ 24 直接运行 `.ts`）**
+  - HTTPS 默认启用，自签证书自动生成/加载（SAN 含 127.0.0.1、LAN IPv4、localhost、主机名），公钥证书指纹引导；配对 `POST /api/v1/pairing/start`（仅回环）、`GET /api/v1/pairing/cert`、`POST /api/v1/pairing/verify`（6 位码 300s TTL、一次性、最多 5 次错误、最多 16 台设备），设备令牌只存 SHA-256 哈希
+  - 鉴权 `Authorization: Bearer`；文件 API `fs/roots`、`fs/list`（游标分页、目录优先排序、隐藏内部 `.part` 与逃逸 symlink）、`fs/stat`（canonical/realpath 沙箱与路径校验）
+  - 传输 API `POST /api/v1/transfers`（upload/download、冲突检测、chunkSize 64KiB–4MiB、活跃上限 4）、分片 `PUT chunk?offset=`（offset 校验/413/409）、`POST complete`（SHA-256 校验、原子提交、keepBoth/overwrite）、`GET content`（Range 206/416）、`DELETE` 取消与 `.part` 清理
+  - 结构化日志 `--log-file`/`BRIDGE_LOG_FILE`（默认 `<dataDir>/server.log`，仅记录方法/路径/状态/耗时与归一化事件原因；配对二维码/6 位码仅控制台输出不落盘；日志凭据扫描 0 命中）
+  - 允许根目录 `--roots`/`BRIDGE_ROOTS`，默认 root `downloads` → `<dataDir>/files`（上传默认落 `Downloads`）
+- **客户端设备管理与配对**
+  - 首页顶部 `[设备]`；设备列表（在线/离线/检测中逐设备检测、选中、重命名、解绑二次确认、空/错误/加载态）；配对页（`@kit.ScanKit` 扫码优先 + 手动输入地址/端口/6 位码，本地计算并与 Bridge 声明/二维码/确认页比对证书指纹；错误分类与剩余尝试次数提示）
+  - 设备令牌只存 `@ohos.security.asset`；设备记录仅存偏好设置；固定证书 PEM 存沙箱并作为后续请求 `caPath`
+- **传输中心**
+  - 串行队列（并发 1）、状态机 `queued→preparing→transferring→verifying→completed/failed/canceled`、进度/速度（3 秒窗口）/ETA、取消、失败/取消重试按 Bridge offset 续传、网络类错误自动重试最多 2 次（2s/4s）、同名冲突四选一（保留双方/覆盖/跳过/取消本批，批次“应用到全部”）、历史与 `transfer_tasks_v1` 持久化及重启恢复为 failed
+  - 上传预计算/下载边写边验 SHA-256（原生 `cryptoFramework.Md` 增量哈希+让出事件循环，支持 100MB 大文件不阻塞 UI）；下载 `.part` 临时文件与原子提交
+  - 标题栏 `[上传]`（来源弹层：文件多选 / 照片或视频多选）与 `[下载]`；设备页标题栏 `[传输·N]` 角标
+- **远程文件选择、系统分享与保存**
+  - `RemotePickPage` 只读选择器：允许根目录/多根选择、面包屑、多选累积、游标分页加载、空/错误/设备离线态与重试
+  - 下载沙箱 `files/downloads/<deviceId>/`；历史完成卡片 `[保存到文件管理]`（DocumentViewPicker.save + 流式写入），失败保留沙箱并显示 `[分享/导出]`（Share Kit）兜底
+  - 系统分享接收（`sendData` + `general.object` 等 skills）→ 选择设备模式 → 入队上传；应用内文件/相册上传；清理设置页 PoC 临时入口与 PoC 路由
+- **关于页与检查更新**
+  - `AboutPage`：运行时读取 `versionName/versionCode`、应用介绍、开发者 `Lobing`、GitHub 主页/仓库链接（系统浏览器，失败复制链接兜底）、隐私说明、页脚
+  - `UpdateService`：GitHub Releases latest 请求（无凭据、`User-Agent: OpenCodeHarmony/<version>`、8 秒超时）、SemVer 解析比较（前导 v/V、`-`/`+` 后缀忽略）、五状态（idle/checking/up-to-date/update-available/error）、错误分类（网络/超时/限频/服务端/404/格式/未知）、`update_check_cache_v1` 缓存（不缓存 error，失败保留旧缓存摘要）
+- **测试与验收**
+  - 应用宿主单测 182 条（127 基线 + 21 设备配对 + 22 传输 + 12 更新检查）；Bridge 契约/安全测试 20 条；新增 `docs/ACCEPTANCE_V1.1.md`、`docs/RELEASE_V1.1.md`
+
+### Changed
+
+- Bridge 默认允许根目录映射调整为 `downloads` → `<dataDir>/files`，使上传 `dir=Downloads` 与协议示例落盘 `<dataDir>/files/Downloads` 一致
+- Bridge 结构化日志与交互控制台输出分离（二维码/配对码仅控制台）；`pairing_failed`/`auth_failed` 日志仅记录归一化 `reason`
+- `ServerConfigPage` 底部新增“关于 OpenCode Harmony”入口；移除临时 PoC 入口
+- Sprint 1 PoC 调试页面/服务标记 `DEBUG-ONLY` 且不注册路由（不进入发布包 `modules.abc`）
+
+### Fixed
+
+- 100MB 上传时纯 JS 同步 SHA-256 阻塞主线程导致系统回收应用：`LocalTransferFileStore` 改用原生增量哈希并在分块间让出事件循环
+- 关于页检查更新失败时旧缓存摘要误按 tag 非空显示“有新版本”：改为按缓存 `compareResult` 区分“已是最新/有新版本”
+- 设备列表 ForEach 键只含设备 ID 导致状态/选中不刷新；改为包含状态、名称、最近连接与选中态
+- 设备类型行 `$r()` 与字符串拼接显示 `[object Object]`；改为带占位符的资源键
+
+### Verification
+
+- `scripts/test.ps1` 182/182；Bridge `node --test bridge/test/info.test.ts bridge/test/pairing.test.ts bridge/test/fs_transfers.test.ts` 20/20
+- 真机 nova 14 Ultra / OpenHarmony 7.0.0.111 联调：100MB 上传/下载、20 文件批量上传/下载、断网重试续传（`.part` 3.6MB 续传完成）、SHA-256 一致；安全专项 38 用例通过且 `bridge/data/server.log` 凭据 0 命中；关于页 5 场景（真机 + 宿主单测）通过；v1.0.0 核心回归通过（配置/项目/会话/聊天/SSE 自动重连/Markdown）
+- `scripts/build.ps1 -Mode release -Clean` 通过并已安装真机启动验证
+
 ## [1.0.0] - 2026-12-20
 
 M5 安全、体验与发布：SSE 断线自动重连、错误分类与全局 UI 打磨完成，通过真机回归与 30 分钟连续稳定性验收，发布 v1.0.0。

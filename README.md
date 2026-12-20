@@ -2,7 +2,7 @@
 
 > HarmonyOS 7（API 26）原生 OpenCode 客户端 —— 用手机连上电脑上的 OpenCode Server，随时看项目、管会话、和 AI 编程助手对话。
 
-**当前版本 `1.0.0`** · 阶段 **M5 完成**（自动重连、错误分类、UI 打磨、真机回归与 30 分钟稳定性验收已通过）· 状态：正式发布
+**当前发布版本 `1.1.0`**（tag `v1.1.0` / `versionCode 1010000`）—— 设备管理/配对、传输中心、远程文件选择与保存、关于页与检查更新已完成并通过真机验收；发布说明与发版记录见 [docs/RELEASE_V1.1.md](./docs/RELEASE_V1.1.md)
 
 ## 这是什么
 
@@ -33,7 +33,7 @@
 
 **M5 已完成并真机验证**：SSE 断线自动重连（指数退避）、错误分类与服务端错误体展示、全局 UI 打磨（统一中性色设计令牌与浅/深色主题、重构项目/会话/新建/聊天/配置页面的卡片、按钮、输入框与状态提示，并同步 Markdown 样式）。`codelinter` 全量检查清零（0 缺陷）；Nova 真机回归（冷启动、杀进程、锁屏恢复、切换网络）通过；30 分钟连续稳定性验收通过（72 轮、0 崩溃、0 凭据日志泄漏）。M5 里程碑已发布为 `v1.0.0`。
 
-**下一阶段（V1.1 → V2.0）**：已确认采用 PC Bridge 伴随服务，按 6/6/8/10 周估算基线推进（实际进度不固定，随时可从任务板继续）；Linux 首版支持银河麒麟桌面 V10 SP1；V1.1 新增“关于”页（软件与开发者介绍、GitHub 仓库链接、检查更新）。路线图、技术方案、V1.1 六周任务板与接力工作流见 [docs/ROADMAP.md](./docs/ROADMAP.md)。
+**V1.1 已发布（`v1.1.0` / `versionCode 1010000`）**：新增 PC Bridge 伴随服务（HTTPS 自签证书 + 设备配对 + 文件/传输 API）与手机端设备管理、传输中心（100MB/批量、断网续传、SHA-256 校验、冲突四选一）、远程只读文件选择与保存、关于页与检查更新；Sprint 1–3 全部完成并通过真机验收与安全专项（详见 [docs/ACCEPTANCE_V1.1.md](./docs/ACCEPTANCE_V1.1.md) 与 [docs/RELEASE_V1.1.md](./docs/RELEASE_V1.1.md)）。路线图、技术方案、V1.1 任务板与接力工作流见 [docs/ROADMAP.md](./docs/ROADMAP.md)，后续 V1.2/V2.0 继续按任务板推进。
 
 <img src="docs/assets/m0-hello.png" alt="M0 真机运行" width="240">
 
@@ -54,6 +54,22 @@
 
 v1 明确排除：终端、文件浏览、Git Diff、工具审批、MCP、语音。
 
+## V1.1 新增能力
+
+- **设备管理（首页 [设备]）**：配对电脑（扫码或手动输入地址/6 位码并核对证书指纹）、在线检测、重命名、解绑；设备令牌仅存 Asset Store Kit，证书 PEM 仅存沙箱。
+- **传输中心**：串行队列、进度/速度/ETA、取消/重试续传、同名冲突四选一（保留双方 / 覆盖 / 跳过 / 取消本批，可“应用到全部”）、历史与重启恢复、上传/下载 SHA-256 校验。
+- **远程文件与保存**：电脑允许根目录只读浏览与多选下载；下载完成后“保存到文件管理”，失败保留沙箱并支持系统分享导出兜底；应用内文件/相册上传与系统分享接收。
+- **关于页与检查更新**：运行时版本号、开发者与仓库链接、GitHub Releases 最新版检查（SemVer、8 秒超时、错误分类、缓存与旧缓存保留）。
+- **PC Bridge（[bridge/](./bridge/README.md)）**：Node.js + TypeScript 零运行时依赖，HTTPS 自签证书、配对/令牌、文件 API、分片续传与 Range 下载；协议见 [docs/BRIDGE_PROTOCOL.md](./docs/BRIDGE_PROTOCOL.md)。
+
+### Bridge 快速开始（Windows 11，Node.js ≥ 24）
+
+```powershell
+node bridge\src\main.ts --host 0.0.0.0 --port 4098
+```
+
+启动后把控制台显示的二维码/6 位配对码/证书指纹用于手机“设备 → 添加设备”。结构化日志写入 `<data-dir>\server.log`（默认 `bridge/data/server.log`；配对二维码与 6 位码仅控制台显示，不落盘）。允许根目录可用 `--roots` / `BRIDGE_ROOTS` 配置（默认 `downloads` → `<dataDir>/files`，上传默认落入 `Downloads`）。
+
 ## 环境要求
 
 | 项 | 版本 / 路径 |
@@ -73,7 +89,7 @@ v1 明确排除：终端、文件浏览、Git Diff、工具审批、MCP、语音
 ```powershell
 # 调试构建
 powershell -ExecutionPolicy Bypass -File scripts/build.ps1
-# 发布构建（v1.0.0 使用）
+# 发布构建（v1.1.0 发布产物）
 powershell -ExecutionPolicy Bypass -File scripts/build.ps1 -Mode release -Clean
 ```
 
@@ -87,7 +103,7 @@ powershell -ExecutionPolicy Bypass -File scripts/build.ps1 -Mode release -Clean
 powershell -ExecutionPolicy Bypass -File scripts\test.ps1
 ```
 
-脚本会读结果文件判定成败，末行应形如 `Tests run: 124, Failure: 0, Error: 0, Pass: 124, Ignore: 0`。
+脚本会读结果文件判定成败，末行应形如 `Tests run: 182, Failure: 0, Error: 0, Pass: 182, Ignore: 0`（v1.1 基线）。Bridge 契约测试：`node --test bridge/test/info.test.ts bridge/test/pairing.test.ts bridge/test/fs_transfers.test.ts`（20 条）。
 注意 `hvigor` 在用例失败时依然报 `BUILD SUCCESSFUL`，别只看构建结论。
 
 ### 3. 装到手机
@@ -140,6 +156,9 @@ OpenCodeHarmony/
 │   ├── ROADMAP.md                # 下一阶段路线图与 V1.1 任务板（V1.1 → V2.0）
 │   ├── PRD_V1.1.md               # V1.1 产品需求与交互流程（冻结）
 │   ├── POC_V1.1.md               # Sprint 1 鸿蒙能力 PoC 结论与实测数据
+│   ├── BRIDGE_PROTOCOL.md        # Bridge 协议 v0.1（配对/鉴权/文件/传输/错误码）
+│   ├── ACCEPTANCE_V1.1.md        # V1.1 Sprint 3 验收记录（联调/安全/关于页/回归/发布准备）
+│   ├── RELEASE_V1.1.md           # v1.1.0 发布说明、内测分发与发版记录
 │   ├── GOAL_TEMPLATE.md          # 接力执行的 Goal 模板与 Hook 门禁说明
 │   └── CONVENTIONS.md            # 命名与版本规范
 ├── .minimax/
@@ -163,6 +182,9 @@ OpenCodeHarmony/
 | [docs/ROADMAP.md](./docs/ROADMAP.md) | 下一阶段（V1.1 → V2.0）目标、路线图、V1.1 六周任务板、技术方案与接力工作流 |
 | [docs/PRD_V1.1.md](./docs/PRD_V1.1.md) | V1.1 产品需求与交互流程（冻结）：设备列表、配对、传输中心、系统入口、关于页与检查更新 |
 | [docs/POC_V1.1.md](./docs/POC_V1.1.md) | Sprint 1 鸿蒙能力 PoC：Picker 选文件流式复制、100MB 内存实测、重启后 URI 权限结论 |
+| [docs/BRIDGE_PROTOCOL.md](./docs/BRIDGE_PROTOCOL.md) | Bridge 协议 v0.1：配对/鉴权、文件 API、分片续传、Range 下载、错误码与安全日志 |
+| [docs/ACCEPTANCE_V1.1.md](./docs/ACCEPTANCE_V1.1.md) | V1.1 Sprint 3 验收记录：100MB/20 文件联调、断网续传、安全专项、关于页、v1.0.0 回归、发布准备 |
+| [docs/RELEASE_V1.1.md](./docs/RELEASE_V1.1.md) | v1.1.0 发布说明、内测分发记录与发版执行记录 |
 | [docs/GOAL_TEMPLATE.md](./docs/GOAL_TEMPLATE.md) | 接力执行的 Goal（目标）模板与 Hook 门禁说明：三套模板、默认边界、自检清单 |
 | [docs/CONVENTIONS.md](./docs/CONVENTIONS.md) | 项目名称族、版本号公式、代码与资源命名 |
 | [AGENTS.md](./AGENTS.md) | SDK 版本、服务端契约、平台坑位、开发规则（AI 协作必读） |
@@ -172,7 +194,9 @@ OpenCodeHarmony/
 
 `versionName` 用 SemVer，`versionCode` 按 `MAJOR×1000000 + MINOR×10000 + PATCH×100` 换算（`0.1.0 → 10000`）。完整规则与换算表见 [docs/CONVENTIONS.md](./docs/CONVENTIONS.md#2-版本规范)。
 
-里程碑与版本对应：`0.1.0` M0 · `0.2.0` M1 · `0.3.0` M2 · `0.4.0` M3 · `0.5.0` M4 · `1.0.0` M5。
+里程碑与版本对应：`0.1.0` M0 · `0.2.0` M1 · `0.3.0` M2 · `0.4.0` M3 · `0.5.0` M4 · `1.0.0` M5 · `1.1.0`（V1.1 已发布，`versionCode 1010000`）。
+
+> 调试说明：Sprint 1 的 PoC 页面/服务（`FilePickerPocPage`、`NetworkPocPage`、`NetworkPocService`、`BackgroundTaskService`、`PocFileStore`）标记为 DEBUG-ONLY，未注册路由且不进入发布包 `modules.abc`；启用方式见文件头注释与 `docs/ROADMAP.md` §9。
 
 ## 许可
 

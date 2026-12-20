@@ -8,6 +8,7 @@ export interface BridgeConfig {
   keyPath?: string;
   regenerateCert?: boolean;
   roots?: string;
+  logFile?: string;
 }
 
 export const BRIDGE_VERSION = '0.1.0';
@@ -29,6 +30,7 @@ export function usage(): string {
     '  --key <file>        Private key PEM matching --cert (env BRIDGE_KEY)',
     '  --regenerate-cert   Regenerate the self-signed certificate (requires openssl)',
     '  --roots <json>      Allowed roots JSON array [{id,name,path,readOnly?}] (env BRIDGE_ROOTS; default root downloads -> dataDir/files, upload dir Downloads)',
+    '  --log-file <file>   Structured JSON log file (env BRIDGE_LOG_FILE; default <dataDir>/server.log; pairing QR/code stays console-only)',
     '  --help, -h          Show this help',
     '',
     'Endpoints:',
@@ -57,6 +59,7 @@ export function parseConfig(args: string[], env: Record<string, string | undefin
   let keyPath = env.BRIDGE_KEY && env.BRIDGE_KEY.trim().length > 0 ? env.BRIDGE_KEY.trim() : '';
   let regenerateCert = false;
   let roots = env.BRIDGE_ROOTS && env.BRIDGE_ROOTS.trim().length > 0 ? env.BRIDGE_ROOTS.trim() : '';
+  let logFile = env.BRIDGE_LOG_FILE && env.BRIDGE_LOG_FILE.trim().length > 0 ? env.BRIDGE_LOG_FILE.trim() : '';
   let index = 0;
   while (index < args.length) {
     const arg = args[index];
@@ -99,6 +102,12 @@ export function parseConfig(args: string[], env: Record<string, string | undefin
       }
       roots = args[index + 1].trim();
       index += 2;
+    } else if (arg === '--log-file') {
+      if (index + 1 >= args.length || args[index + 1].trim().length === 0) {
+        throw new Error('--log-file requires a value');
+      }
+      logFile = args[index + 1].trim();
+      index += 2;
     } else {
       throw new Error('Unknown argument: ' + arg + ' (use --help)');
     }
@@ -115,6 +124,7 @@ export function parseConfig(args: string[], env: Record<string, string | undefin
     certPath: certPath,
     keyPath: keyPath,
     regenerateCert: regenerateCert,
-    roots: roots
+    roots: roots,
+    logFile: logFile
   };
 }

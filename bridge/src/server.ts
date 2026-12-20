@@ -392,6 +392,38 @@ async function handleAuthedRoute(req: http.IncomingMessage, res: http.ServerResp
   }
 }
 
+function authFailureReason(code: string): string {
+  if (code === 'missing_token') {
+    return 'missing';
+  }
+  if (code === 'invalid_token') {
+    return 'invalid';
+  }
+  return 'rejected';
+}
+
+function pairingFailureReason(code: string): string {
+  if (code === 'pairing_code_invalid') {
+    return 'invalid';
+  }
+  if (code === 'pairing_code_expired') {
+    return 'expired';
+  }
+  if (code === 'pairing_code_used') {
+    return 'used';
+  }
+  if (code === 'pairing_not_active') {
+    return 'not_active';
+  }
+  if (code === 'pairing_too_many_attempts') {
+    return 'too_many_attempts';
+  }
+  if (code === 'device_limit_reached') {
+    return 'device_limit';
+  }
+  return 'rejected';
+}
+
 function printPairingUi(runtime: ServerRuntime, started: PairingStartResult): void {
   const qrLines = renderQrAscii(started.qrPayload);
   const lines: string[] = [];
@@ -529,7 +561,7 @@ async function handleRoute(req: http.IncomingMessage, res: http.ServerResponse, 
     };
     const outcome = runtime.pairing.verify(body.value.code, body.value.deviceName, meta);
     if (!outcome.ok) {
-      runtime.logger(JSON.stringify({ time: new Date().toISOString(), level: 'info', event: 'pairing_failed', code: outcome.error.code }));
+      runtime.logger(JSON.stringify({ time: new Date().toISOString(), level: 'info', event: 'pairing_failed', reason: pairingFailureReason(outcome.error.code) }));
       sendError(res, outcome.error.status, outcome.error.code, outcome.error.message, outcome.error.retryable, outcome.error.details);
       finish(outcome.error.status);
       return;
@@ -551,7 +583,7 @@ async function handleRoute(req: http.IncomingMessage, res: http.ServerResponse, 
     }
     const auth = runtime.pairing.authenticate(token);
     if (!auth.ok) {
-      runtime.logger(JSON.stringify({ time: new Date().toISOString(), level: 'info', event: 'auth_failed', code: auth.code }));
+      runtime.logger(JSON.stringify({ time: new Date().toISOString(), level: 'info', event: 'auth_failed', reason: authFailureReason(auth.code) }));
       sendError(res, 401, auth.code, auth.message, false);
       finish(401);
       return;
